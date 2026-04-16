@@ -1,0 +1,618 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+  --bg:     #0b1a24;
+  --bg2:    #0d1f2b;
+  --bg3:    #0f2435;
+  --accent: #00ffae;
+  --a2:     #00c3ff;
+  --text:   #e2e8f0;
+  --muted:  #7a9bb0;
+  --dim:    #4a6070;
+  --gold:   #ffd700;
+  --silver: #c0c0c0;
+  --bronze: #cd7f32;
+  --red:    #ff6b6b;
+}
+
+/* page */
+.rec-page {
+  min-height: 100vh;
+  padding: 52px 24px 80px;
+  font-family: 'Poppins', sans-serif;
+  color: var(--text);
+  position: relative;
+}
+
+.rec-grid {
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,174,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,174,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridMove 22s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+
+@keyframes gridMove {
+  to { background-position: 60px 60px; }
+}
+
+.rec-glow {
+  position: fixed; width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(0,255,174,0.05) 0%, transparent 70%);
+  top: -200px; right: -200px;
+  pointer-events: none; z-index: 0;
+  animation: blobFloat 12s ease-in-out infinite;
+}
+
+@keyframes blobFloat {
+  0%,100% { transform: scale(1); }
+  50%     { transform: scale(1.08) translateY(28px); }
+}
+
+.rec-inner {
+  position: relative; z-index: 1;
+  max-width: 1200px; margin: 0 auto;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* header */
+.rec-header {
+  text-align: center; margin-bottom: 56px;
+  animation: fadeUp 0.6s ease both;
+}
+
+.rec-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,255,174,0.08); border: 1px solid rgba(0,255,174,0.22);
+  color: var(--accent); font-size: 11px; font-weight: 600;
+  padding: 6px 16px; border-radius: 30px;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 18px;
+}
+
+.pulse-dot {
+  width: 6px; height: 6px; background: var(--accent); border-radius: 50%;
+  animation: pd 2s ease infinite;
+}
+
+@keyframes pd {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%     { opacity:0.4; transform:scale(1.6); }
+}
+
+.rec-header h1 {
+  font-size: 34px; font-weight: 800; color: #fff;
+  margin-bottom: 10px; line-height: 1.2;
+}
+
+.rec-header h1 span {
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.rec-header p { font-size: 14.5px; color: var(--muted); }
+
+/* ─── PLAN CARDS ─── */
+.plans-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 24px; margin-bottom: 72px;
+}
+
+.plan-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 22px; overflow: hidden;
+  display: flex; flex-direction: column;
+  position: relative;
+  transition: transform .35s, box-shadow .35s, border-color .35s;
+  animation: fadeUp .6s ease both;
+}
+
+.plan-card:nth-child(1) { animation-delay:.05s; }
+.plan-card:nth-child(2) { animation-delay:.18s; }
+.plan-card:nth-child(3) { animation-delay:.31s; }
+
+.plan-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  border-color: rgba(0,255,174,.18);
+}
+
+.plan-strip { height: 4px; flex-shrink: 0; }
+
+.rank-pill {
+  position: absolute; top: 20px; right: 20px;
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 700;
+  font-family: 'Space Mono', monospace;
+  padding: 5px 12px; border-radius: 20px;
+}
+
+.rp1 { background:rgba(255,215,0,.12); border:1px solid rgba(255,215,0,.3); color:var(--gold); }
+.rp2 { background:rgba(192,192,192,.1); border:1px solid rgba(192,192,192,.25); color:var(--silver); }
+.rp3 { background:rgba(205,127,50,.1); border:1px solid rgba(205,127,50,.28); color:var(--bronze); }
+
+.plan-body { padding: 24px 26px 20px; flex: 1; display: flex; flex-direction: column; }
+
+.plan-name {
+  font-size: 19px; font-weight: 800; color: #fff;
+  margin-top: 6px; margin-bottom: 4px;
+  padding-right: 95px; line-height: 1.3;
+}
+
+.plan-type { font-size: 12.5px; color: var(--muted); margin-bottom: 22px; }
+
+/* stat rows */
+.plan-stats { display: flex; flex-direction: column; gap: 9px; margin-bottom: 22px; }
+
+.stat-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.05);
+  border-radius: 10px; padding: 10px 14px;
+}
+
+.sr-left {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 12.5px; color: var(--muted);
+}
+
+.sr-left i { font-size: 13px; width: 16px; text-align: center; color: var(--dim); }
+
+.sr-right {
+  font-size: 13px; font-weight: 700;
+  font-family: 'Space Mono', monospace;
+}
+
+.cg { color: var(--accent); }
+.cy { color: var(--gold); }
+.cr { color: var(--red); }
+.cb { color: var(--a2); }
+
+/* score */
+.score-wrap { margin-bottom: 20px; }
+
+.score-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.score-lbl {
+  font-size: 11px; font-weight: 600; color: var(--dim);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+
+.score-num {
+  font-size: 14px; font-weight: 700;
+  font-family: 'Space Mono', monospace; color: var(--accent);
+}
+
+.score-track {
+  width: 100%; height: 8px;
+  background: rgba(255,255,255,.06);
+  border-radius: 20px; position: relative; overflow: hidden;
+}
+
+/* score-fill starts at 0 — JS animates it */
+.score-fill {
+  position: absolute; top:0; left:0; height:100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--accent), var(--a2));
+  width: 0%;
+}
+
+/* why list */
+.card-sec { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--dim); margin:18px 0 10px; }
+
+.why-list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:6px; }
+
+.why-list li {
+  font-size:13px; color:var(--muted);
+  display:flex; align-items:flex-start; gap:8px; line-height:1.5;
+}
+
+.why-list li::before { content:'›'; color:var(--accent); font-size:16px; font-weight:700; line-height:1.2; flex-shrink:0; }
+
+/* pros cons */
+.pros-cons { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+
+.pc { border-radius:12px; padding:12px 14px; }
+.pc.pros { background:rgba(0,255,174,.05); border:1px solid rgba(0,255,174,.12); }
+.pc.cons { background:rgba(255,107,107,.05); border:1px solid rgba(255,107,107,.12); }
+
+.pc-lbl {
+  display:flex; align-items:center; gap:5px;
+  font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; margin-bottom:6px;
+}
+
+.pc-lbl.g { color:var(--accent); }
+.pc-lbl.r { color:var(--red); }
+.pc-txt { font-size:12px; color:var(--muted); line-height:1.6; }
+
+/* CTA */
+.plan-foot { padding: 0 26px 26px; }
+
+.btn-plan {
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  width:100%; padding:13px;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  border:none; border-radius:13px;
+  font-size:13.5px; font-weight:700; font-family:'Poppins',sans-serif;
+  color:#0b1a24; text-decoration:none; cursor:pointer;
+  position:relative; overflow:hidden;
+  transition: transform .3s, box-shadow .3s;
+}
+
+.btn-plan::after { content:''; position:absolute; inset:0; background:rgba(255,255,255,.15); opacity:0; transition:.3s; }
+.btn-plan:hover::after { opacity:1; }
+.btn-plan:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(0,255,174,.28); color:#0b1a24; }
+
+/* ─── CHART SECTION ─── */
+.chart-section { animation: fadeUp .6s ease both .2s; }
+
+.chart-hdr { text-align:center; margin-bottom:36px; }
+
+.chart-eyebrow {
+  display:inline-flex; align-items:center; gap:7px;
+  background:rgba(0,255,174,.08); border:1px solid rgba(0,255,174,.2);
+  color:var(--accent); font-size:11px; font-weight:600;
+  padding:5px 14px; border-radius:30px;
+  text-transform:uppercase; letter-spacing:.8px; margin-bottom:14px;
+}
+
+.chart-hdr h2 { font-size:26px; font-weight:800; color:#fff; }
+
+.chart-card {
+  background:var(--bg3);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:22px; padding:36px 36px 32px; position:relative;
+}
+
+.chart-card::before {
+  content:''; position:absolute; top:0; left:0; right:0;
+  height:3px; border-radius:22px 22px 0 0;
+  background:linear-gradient(90deg, var(--accent), var(--a2));
+}
+
+/* explicit pixel height — Chart.js reads this */
+.chart-wrap { position:relative; width:100%; height:460px; }
+
+/* disclaimer */
+.disclaimer {
+  display:flex; align-items:flex-start; gap:16px;
+  background:rgba(255,215,0,.04); border:1px solid rgba(255,215,0,.14);
+  border-radius:16px; padding:20px 24px; margin-top:28px;
+}
+
+.dis-icon { font-size:22px; flex-shrink:0; margin-top:2px; }
+.dis-text { font-size:13px; color:var(--muted); line-height:1.7; }
+.dis-text strong { color:var(--gold); }
+
+/* responsive */
+@media (max-width:960px) {
+  .plans-grid { grid-template-columns:1fr; max-width:520px; margin-left:auto; margin-right:auto; }
+}
+
+@media (max-width:600px) {
+  .rec-header h1 { font-size:26px; }
+  .pros-cons     { grid-template-columns:1fr; }
+  .plan-name     { padding-right:0; }
+  .chart-wrap    { height:300px; }
+}
+</style>
+
+<div class="rec-page">
+  <div class="rec-grid"></div>
+  <div class="rec-glow"></div>
+
+  <div class="rec-inner">
+
+    <!-- Header -->
+    <div class="rec-header">
+      <div class="rec-eyebrow"><div class="pulse-dot"></div> AI Recommendations</div>
+      <h1>Your Top 3 <span>Investment Plans</span></h1>
+      <p>Personalized based on your financial profile, risk appetite, and goals.</p>
+    </div>
+
+    <!-- Cards -->
+    <div class="plans-grid">
+      {% for plan in plans %}
+      <div class="plan-card">
+
+        {% if loop.index == 1 %}
+          <div class="plan-strip" style="background:linear-gradient(90deg,#ffd700,#ffb700);"></div>
+        {% elif loop.index == 2 %}
+          <div class="plan-strip" style="background:linear-gradient(90deg,#c0c0c0,#8a8a8a);"></div>
+        {% else %}
+          <div class="plan-strip" style="background:linear-gradient(90deg,#cd7f32,#a05a1e);"></div>
+        {% endif %}
+
+        <div class="rank-pill rp{{ loop.index }}">
+          {% if loop.index == 1 %}🥇 Rank 1
+          {% elif loop.index == 2 %}🥈 Rank 2
+          {% else %}🥉 Rank 3{% endif %}
+        </div>
+
+        <div class="plan-body">
+
+          <div class="plan-name">{{ plan.name }}</div>
+          <div class="plan-type">{{ plan.strategy.type }}</div>
+
+          <div class="plan-stats">
+            <div class="stat-row">
+              <div class="sr-left"><i class="fa-solid fa-chart-line"></i> Expected Return</div>
+              <div class="sr-right cg">{{ plan.strategy.expected_return }}</div>
+            </div>
+            <div class="stat-row">
+              <div class="sr-left"><i class="fa-solid fa-shield-halved"></i> Risk Level</div>
+              <div class="sr-right {% if plan.risk=='High' %}cr{% elif plan.risk=='Medium' %}cy{% else %}cg{% endif %}">
+                {{ plan.risk }}
+              </div>
+            </div>
+            <div class="stat-row">
+              <div class="sr-left"><i class="fa-regular fa-clock"></i> Min Duration</div>
+              <div class="sr-right cb">{{ plan.strategy.min_duration }}+ Yrs</div>
+            </div>
+          </div>
+
+          <!-- score bar — data-score drives the JS animation -->
+          <div class="score-wrap">
+            <div class="score-top">
+              <span class="score-lbl">Suitability Score</span>
+              <span class="score-num">{{ plan.score }}%</span>
+            </div>
+            <div class="score-track">
+              <div class="score-fill" data-score="{{ plan.score }}"></div>
+            </div>
+          </div>
+
+          <div class="card-sec">Why This Suits You</div>
+          <ul class="why-list">
+            <li>Matches your {{ plan.risk | lower }} risk appetite</li>
+            <li>Suitable for {{ plan.strategy.min_duration }}+ year horizon</li>
+            <li>Aligned with your monthly savings capacity</li>
+          </ul>
+
+          <div class="pros-cons">
+            <div class="pc pros">
+              <div class="pc-lbl g"><i class="fa-solid fa-circle-check"></i> Pros</div>
+              <div class="pc-txt">{{ plan.pros }}</div>
+            </div>
+            <div class="pc cons">
+              <div class="pc-lbl r"><i class="fa-solid fa-circle-xmark"></i> Cons</div>
+              <div class="pc-txt">{{ plan.cons }}</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="plan-foot">
+          <a href="{{ url_for('select_plan', plan_index=loop.index0) }}" class="btn-plan">
+            <i class="fa-solid fa-layer-group"></i> View 10 Recommended Assets
+          </a>
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Chart -->
+    <div class="chart-section">
+
+      <div class="chart-hdr">
+        <div class="chart-eyebrow"><i class="fa-solid fa-chart-bar"></i> Comparison</div>
+        <h2>Risk vs Return Comparison</h2>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-wrap">
+          <canvas id="comparisonChart"></canvas>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <div class="dis-icon">⚠️</div>
+        <div class="dis-text">
+          <strong>Disclaimer:</strong> This recommendation is generated based on your financial inputs.
+          Investments are subject to market risks. Please consult a certified financial advisor before investing.
+          Past performance does not guarantee future results.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script id="plan-data" type="application/json">{{ plans | tojson }}</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+  /* ─────────────────────────────────────────
+     SCORE BARS
+     The offsetWidth trick is the ONLY reliable
+     way to animate from 0 → unique value:
+       1. set transition:none + width:0
+       2. read offsetWidth  → forces browser reflow
+       3. add transition + set target width
+     Without step 2 the browser batches the style
+     changes and all bars jump to their value at
+     once, making them look identical.
+  ───────────────────────────────────────── */
+  function animateBar(bar) {
+    var score = bar.getAttribute("data-score");
+    if (!score) return;
+
+    bar.style.transition = "none";
+    bar.style.width      = "0%";
+    void bar.offsetWidth;   /* ← force reflow, DO NOT REMOVE */
+    bar.style.transition = "width 1.8s cubic-bezier(0.22,1,0.36,1)";
+    bar.style.width      = score + "%";
+  }
+
+  var fills = document.querySelectorAll(".score-fill");
+
+  /* Observe each bar individually so it fires
+     when that specific bar enters the viewport */
+  fills.forEach(function(bar) {
+    var obs = new IntersectionObserver(function(entries) {
+      if (entries[0].isIntersecting) {
+        animateBar(bar);
+        obs.disconnect();
+      }
+    }, { threshold: 0.1 });
+    obs.observe(bar);
+  });
+
+  /* ─────────────────────────────────────────
+     CHART
+     .chart-wrap has height:460px in CSS.
+     maintainAspectRatio:false tells Chart.js
+     to fill that container exactly.
+     Solid colors used — canvas gradients break
+     when the canvas hasn't been sized yet.
+  ───────────────────────────────────────── */
+  var plans  = JSON.parse(document.getElementById("plan-data").textContent);
+  var canvas = document.getElementById("comparisonChart");
+  var built  = false;
+
+  function toRiskNum(r) {
+    var s = (r || "").toLowerCase();
+    return s === "high" ? 3 : s === "medium" ? 2 : 1;
+  }
+
+  function toReturn(str) {
+    /* handles "12%", "10-14%", "8% - 12%" */
+    var nums = (str || "").match(/[\d.]+/g);
+    if (!nums || !nums.length) return 0;
+    var sum = 0;
+    nums.forEach(function(n){ sum += parseFloat(n); });
+    return parseFloat((sum / nums.length).toFixed(1));
+  }
+
+  var labels  = plans.map(function(p){ return p.name; });
+  var returns = plans.map(function(p){ return toReturn(p.strategy.expected_return); });
+  var risks   = plans.map(function(p){ return toRiskNum(p.risk); });
+
+  function buildChart() {
+    if (built) return;
+    built = true;
+
+    new Chart(canvas, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: "Expected Return (%)",
+            data: returns,
+            backgroundColor: "rgba(0,255,174,0.82)",
+            hoverBackgroundColor: "#00ffae",
+            borderRadius: 10,
+            borderSkipped: false,
+            barPercentage: 0.52,
+            categoryPercentage: 0.72
+          },
+          {
+            label: "Risk Level  (1=Low · 2=Medium · 3=High)",
+            data: risks,
+            backgroundColor: "rgba(255,215,0,0.80)",
+            hoverBackgroundColor: "#ffd700",
+            borderRadius: 10,
+            borderSkipped: false,
+            barPercentage: 0.52,
+            categoryPercentage: 0.72
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: {
+          duration: 1600,
+          easing: "easeOutQuart",
+          delay: function(ctx) {
+            return ctx.dataIndex * 160 + ctx.datasetIndex * 60;
+          }
+        },
+        plugins: {
+          legend: {
+            position: "top",
+            labels: {
+              color: "#7a9bb0",
+              font: { size: 13, family: "Poppins", weight: "500" },
+              usePointStyle: true,
+              pointStyle: "rectRounded",
+              pointStyleWidth: 14,
+              padding: 28,
+              boxHeight: 10
+            }
+          },
+          tooltip: {
+            backgroundColor: "#0d1f2b",
+            titleColor: "#e2e8f0",
+            bodyColor: "#7a9bb0",
+            borderColor: "rgba(0,255,174,0.2)",
+            borderWidth: 1,
+            padding: 16,
+            cornerRadius: 10,
+            titleFont: { size: 13, family: "Poppins", weight: "700" },
+            bodyFont:  { size: 12, family: "Poppins" },
+            callbacks: {
+              label: function(ctx) {
+                if (ctx.datasetIndex === 0) return "  Return: " + ctx.parsed.y + "%";
+                var m = {1:"Low", 2:"Medium", 3:"High"};
+                return "  Risk: " + (m[ctx.parsed.y] || ctx.parsed.y);
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: {
+              color: "#7a9bb0",
+              font: { size: 14, family: "Poppins", weight: "600" },
+              padding: 12
+            },
+            grid:   { color: "rgba(255,255,255,0.03)" },
+            border: { display: false }
+          },
+          y: {
+            beginAtZero: true,
+            suggestedMax: Math.max.apply(null, returns.concat(risks)) + 5,
+            ticks: {
+              color: "#4a6070",
+              font: { size: 12, family: "Poppins" },
+              padding: 10,
+              callback: function(v) { return Number.isInteger(v) ? v : ""; }
+            },
+            grid:   { color: "rgba(255,255,255,0.05)" },
+            border: { display: false }
+          }
+        },
+        layout: { padding: { top: 12, bottom: 8, left: 4, right: 4 } }
+      }
+    });
+  }
+
+  /* build only when chart scrolls into view */
+  var cObs = new IntersectionObserver(function(entries) {
+    if (entries[0].isIntersecting) { buildChart(); cObs.disconnect(); }
+  }, { threshold: 0.1 });
+
+  cObs.observe(canvas);
+});
+</script>
+
+{% endblock %}

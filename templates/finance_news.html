@@ -1,0 +1,485 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+:root {
+  --bg:     #0b1a24;
+  --bg2:    #0d1f2b;
+  --bg3:    #0f2435;
+  --accent: #00ffae;
+  --a2:     #00c3ff;
+  --text:   #e2e8f0;
+  --muted:  #7a9bb0;
+  --dim:    #4a6070;
+  --gold:   #ffd700;
+  --red:    #ff6b6b;
+  --purple: #7b61ff;
+}
+
+.fn-page {
+  min-height: 100vh;
+  padding: 52px 24px 80px;
+  font-family: 'Poppins', sans-serif;
+  color: var(--text);
+  position: relative;
+}
+
+/* grid + glows */
+.fn-grid {
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,174,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,174,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gmv 22s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+@keyframes gmv { to { background-position: 60px 60px; } }
+
+.fn-glow1 {
+  position: fixed; width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,255,174,0.05) 0%, transparent 70%);
+  top: -200px; right: -200px;
+  pointer-events: none; z-index: 0;
+  animation: gb 12s ease-in-out infinite;
+}
+.fn-glow2 {
+  position: fixed; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,195,255,0.04) 0%, transparent 70%);
+  bottom: -150px; left: -150px;
+  pointer-events: none; z-index: 0;
+  animation: gb 14s ease-in-out infinite reverse;
+}
+@keyframes gb {
+  0%,100% { transform: scale(1); }
+  50%     { transform: scale(1.07) translateY(20px); }
+}
+
+.fn-inner {
+  position: relative; z-index: 1;
+  max-width: 1200px; margin: 0 auto;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── header ── */
+.fn-header {
+  text-align: center; margin-bottom: 48px;
+  animation: fadeUp .6s ease both;
+}
+
+.fn-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,255,174,0.08); border: 1px solid rgba(0,255,174,0.22);
+  color: var(--accent); font-size: 11px; font-weight: 600;
+  padding: 6px 16px; border-radius: 30px;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;
+}
+
+.pulse-dot {
+  width: 6px; height: 6px; background: var(--accent); border-radius: 50%;
+  animation: pd 2s ease infinite;
+}
+@keyframes pd {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%     { opacity:.4; transform:scale(1.6); }
+}
+
+.fn-header h1 {
+  font-size: 34px; font-weight: 800; color: #fff;
+  margin-bottom: 10px; line-height: 1.2;
+}
+.fn-header h1 span {
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.fn-header p { font-size: 14.5px; color: var(--muted); }
+
+/* ── toolbar: search + filters ── */
+.fn-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap; margin-bottom: 36px;
+  animation: fadeUp .6s ease both .1s;
+}
+
+/* filter tabs */
+.fn-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.fn-tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 18px; border-radius: 20px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: 13px; font-weight: 600; color: var(--muted);
+  cursor: pointer; transition: all .25s;
+}
+.fn-tab:hover { color: var(--accent); border-color: rgba(0,255,174,0.22); }
+.fn-tab.active {
+  background: rgba(0,255,174,0.1); border-color: rgba(0,255,174,0.3); color: var(--accent);
+}
+.fn-tab i { font-size: 12px; }
+
+/* search */
+.fn-search-wrap { position: relative; }
+.fn-search-wrap i {
+  position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--dim); font-size: 13px; pointer-events: none;
+}
+.fn-search-wrap input {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px; padding: 10px 14px 10px 40px;
+  font-size: 13.5px; font-family: 'Poppins',sans-serif;
+  color: var(--text); outline: none; width: 240px; transition: all .25s;
+}
+.fn-search-wrap input::placeholder { color: var(--dim); }
+.fn-search-wrap input:focus {
+  border-color: rgba(0,255,174,0.35);
+  background: rgba(0,255,174,0.03);
+  box-shadow: 0 0 0 3px rgba(0,255,174,0.06);
+  width: 280px;
+}
+
+/* ── featured card (first article, big) ── */
+.fn-featured {
+  background: var(--bg3);
+  border: 1px solid rgba(0,255,174,0.1);
+  border-radius: 22px; overflow: hidden;
+  display: grid; grid-template-columns: 1.2fr 1fr;
+  margin-bottom: 32px;
+  position: relative;
+  transition: all .35s;
+  animation: fadeUp .6s ease both .15s;
+}
+
+.fn-featured::before {
+  content: ''; position: absolute; top:0; left:0; right:0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--a2));
+}
+
+.fn-featured:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 50px rgba(0,0,0,.4);
+  border-color: rgba(0,255,174,0.18);
+}
+
+.fn-featured-img {
+  width: 100%; height: 320px; object-fit: cover; display: block;
+}
+
+.fn-featured-img-placeholder {
+  width: 100%; height: 320px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 64px;
+}
+
+.fn-featured-body {
+  padding: 36px 32px;
+  display: flex; flex-direction: column; justify-content: center; gap: 14px;
+}
+
+.featured-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(0,255,174,0.1); border: 1px solid rgba(0,255,174,0.25);
+  color: var(--accent); font-size: 11px; font-weight: 700;
+  padding: 5px 12px; border-radius: 20px; text-transform: uppercase;
+  letter-spacing: .8px; width: fit-content;
+}
+
+.fn-featured-body h2 {
+  font-size: 22px; font-weight: 800; color: #fff; line-height: 1.35; margin: 0;
+}
+
+.fn-featured-body p {
+  font-size: 14px; color: var(--muted); line-height: 1.7; margin: 0;
+}
+
+.fn-featured-meta {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+
+.meta-pill {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px; color: var(--dim);
+}
+
+.meta-pill i { font-size: 11px; }
+
+/* ── news grid ── */
+.fn-grid-cards {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 20px; margin-bottom: 0;
+}
+
+.fn-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 18px; overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: all .35s;
+}
+
+.fn-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0,255,174,0.15);
+  box-shadow: 0 20px 48px rgba(0,0,0,.4);
+}
+
+.fn-card-img {
+  width: 100%; height: 170px; object-fit: cover; display: block;
+}
+
+.fn-card-img-ph {
+  width: 100%; height: 170px;
+  display: flex; align-items: center; justify-content: center; font-size: 40px;
+}
+
+.fn-card-body {
+  padding: 18px; flex: 1; display: flex; flex-direction: column; gap: 10px;
+}
+
+/* category tag */
+.cat-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .8px; padding: 3px 10px; border-radius: 20px;
+  width: fit-content;
+}
+.cat-green  { background:rgba(0,255,174,0.1);   color:var(--accent); }
+.cat-blue   { background:rgba(0,195,255,0.1);   color:var(--a2); }
+.cat-gold   { background:rgba(255,215,0,0.1);   color:var(--gold); }
+.cat-red    { background:rgba(255,107,107,0.1); color:var(--red); }
+.cat-purple { background:rgba(123,97,255,0.1);  color:var(--purple); }
+
+.fn-card-title {
+  font-size: 15px; font-weight: 700; color: #fff; line-height: 1.4; margin: 0;
+}
+
+.fn-card-excerpt {
+  font-size: 12.5px; color: var(--muted); line-height: 1.65;
+  margin: 0; flex: 1;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.fn-card-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.btn-read {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  font-size: 12px; font-weight: 700; font-family: 'Poppins',sans-serif;
+  color: #0b1a24; text-decoration: none; transition: all .3s;
+}
+.btn-read:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,255,174,.25); color: #0b1a24; }
+
+/* back link */
+.btn-back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--muted); text-decoration: none; font-size: 13.5px;
+  font-weight: 600; margin-bottom: 32px; transition: color .2s;
+  animation: fadeUp .5s ease both;
+}
+.btn-back-link:hover { color: var(--accent); }
+
+/* results count */
+.results-info {
+  font-size: 13px; color: var(--dim); margin-bottom: 24px;
+  animation: fadeUp .6s ease both .2s;
+}
+.results-info span { color: var(--accent); font-weight: 700; font-family: 'Space Mono', monospace; }
+
+@media(max-width:900px) {
+  .fn-featured { grid-template-columns: 1fr; }
+  .fn-featured-img, .fn-featured-img-placeholder { height: 220px; }
+  .fn-grid-cards { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width:600px) {
+  .fn-header h1 { font-size: 26px; }
+  .fn-grid-cards { grid-template-columns: 1fr; }
+  .fn-toolbar { flex-direction: column; align-items: flex-start; }
+  .fn-search-wrap input { width: 100%; }
+  .fn-search-wrap input:focus { width: 100%; }
+}
+</style>
+
+<div class="fn-page">
+  <div class="fn-grid"></div>
+  <div class="fn-glow1"></div>
+  <div class="fn-glow2"></div>
+
+  <div class="fn-inner">
+
+    <!-- Back -->
+    <a href="/finance_hub" class="btn-back-link">
+      <i class="fa-solid fa-arrow-left"></i> Back to Finance Hub
+    </a>
+
+    <!-- Header -->
+    <div class="fn-header">
+      <div class="fn-eyebrow"><div class="pulse-dot"></div> Live Updates</div>
+      <h1>Investment <span>News</span></h1>
+      <p>Stay ahead with the latest market headlines, policy updates and financial insights.</p>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="fn-toolbar">
+      <div class="fn-tabs">
+        <div class="fn-tab active" onclick="filterNews(this,'all')">
+          <i class="fa-solid fa-border-all"></i> All
+        </div>
+        <div class="fn-tab" onclick="filterNews(this,'markets')">
+          <i class="fa-solid fa-chart-line"></i> Markets
+        </div>
+        <div class="fn-tab" onclick="filterNews(this,'economy')">
+          <i class="fa-solid fa-landmark"></i> Economy
+        </div>
+        <div class="fn-tab" onclick="filterNews(this,'commodities')">
+          <i class="fa-solid fa-coins"></i> Commodities
+        </div>
+        <div class="fn-tab" onclick="filterNews(this,'startup')">
+          <i class="fa-solid fa-rocket"></i> StartUps
+        </div>
+      </div>
+      <div class="fn-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="newsSearch" placeholder="Search news…" onkeyup="searchNews()">
+      </div>
+    </div>
+
+    <!-- Results count -->
+    <div class="results-info" id="resultsInfo">Showing <span id="countSpan">4</span> articles</div>
+
+    <!-- Featured article -->
+    <div class="fn-featured news-item" data-cat="markets" id="featuredCard">
+      <img src="/static/blog_images/news1.jpg" class="fn-featured-img"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+      <div class="fn-featured-img-placeholder" style="display:none;background:rgba(0,255,174,0.05);">📈</div>
+      <div class="fn-featured-body">
+        <div class="featured-badge"><i class="fa-solid fa-star"></i> Featured Story</div>
+        <h2>Stock Market Hits Record High</h2>
+        <p>Understand today's record-breaking stock market — what drove this surge, which sectors led the rally, and how investors should respond in current market conditions.</p>
+        <div class="fn-featured-meta">
+          <div class="meta-pill"><i class="fa-solid fa-tag"></i> Market News</div>
+          <div class="meta-pill"><i class="fa-regular fa-clock"></i> 3 min read</div>
+          <div class="meta-pill"><i class="fa-regular fa-calendar"></i> Today</div>
+        </div>
+        <div style="margin-top:4px;">
+          <a href="/news/market-high" class="btn-read" style="font-size:13.5px;padding:11px 22px;">
+            <i class="fa-solid fa-arrow-right"></i> Read Full Story
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid cards -->
+    <div class="fn-grid-cards" id="newsGrid">
+
+      <div class="fn-card news-item" data-cat="economy" style="animation-delay:.05s;">
+        <img src="/static/blog_images/news2.jpg" class="fn-card-img"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="fn-card-img-ph" style="display:none;background:rgba(0,195,255,0.05);">🏦</div>
+        <div class="fn-card-body">
+          <div class="cat-tag cat-blue"><i class="fa-solid fa-circle" style="font-size:6px;"></i> Economy</div>
+          <h5 class="fn-card-title">RBI Policy Update — What It Means for You</h5>
+          <p class="fn-card-excerpt">The RBI's latest monetary policy decision and its direct impact on home loan rates, savings accounts, and the broader Indian financial landscape.</p>
+          <div class="fn-card-footer">
+            <div class="meta-pill"><i class="fa-regular fa-clock"></i> 4 min read</div>
+            <a href="/news/rbi-policy" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="fn-card news-item" data-cat="commodities" style="animation-delay:.15s;">
+        <img src="/static/blog_images/news3.jpg" class="fn-card-img"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="fn-card-img-ph" style="display:none;background:rgba(255,215,0,0.05);">🥇</div>
+        <div class="fn-card-body">
+          <div class="cat-tag cat-gold"><i class="fa-solid fa-circle" style="font-size:6px;"></i> Commodities</div>
+          <h5 class="fn-card-title">Gold Prices Surge to New Highs</h5>
+          <p class="fn-card-excerpt">A sudden rise in gold prices — what geopolitical and economic factors are driving the rally and what it means for gold investors going forward.</p>
+          <div class="fn-card-footer">
+            <div class="meta-pill"><i class="fa-regular fa-clock"></i> 3 min read</div>
+            <a href="/news/gold-rise" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="fn-card news-item" data-cat="startup" style="animation-delay:.25s;">
+        <img src="/static/blog_images/news4.jpg" class="fn-card-img"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="fn-card-img-ph" style="display:none;background:rgba(123,97,255,0.05);">🚀</div>
+        <div class="fn-card-body">
+          <div class="cat-tag cat-purple"><i class="fa-solid fa-circle" style="font-size:6px;"></i> StartUp Economy</div>
+          <h5 class="fn-card-title">Indian Startup Investment Growth Surges</h5>
+          <p class="fn-card-excerpt">Indian startups saw strong VC funding this quarter — key sectors receiving the most investment and what it signals for India's startup ecosystem.</p>
+          <div class="fn-card-footer">
+            <div class="meta-pill"><i class="fa-regular fa-clock"></i> 5 min read</div>
+            <a href="/news/startup-investment" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function filterNews(el, cat) {
+  /* update active tab */
+  document.querySelectorAll(".fn-tab").forEach(function(t){ t.classList.remove("active"); });
+  el.classList.add("active");
+
+  var items = document.querySelectorAll(".news-item");
+  var shown = 0;
+  items.forEach(function(item) {
+    var match = cat === "all" || item.getAttribute("data-cat") === cat;
+    item.style.display = match ? "" : "none";
+    if (match) shown++;
+  });
+  document.getElementById("countSpan").textContent = shown;
+}
+
+function searchNews() {
+  var q = document.getElementById("newsSearch").value.toLowerCase();
+  var items = document.querySelectorAll(".news-item");
+  var shown = 0;
+  items.forEach(function(item) {
+    var match = item.innerText.toLowerCase().includes(q);
+    item.style.display = match ? "" : "none";
+    if (match) shown++;
+  });
+  document.getElementById("countSpan").textContent = shown;
+}
+
+/* scroll reveal */
+var io = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) {
+    if (e.isIntersecting) {
+      e.target.style.opacity = "1";
+      e.target.style.transform = "translateY(0)";
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll(".fn-card, .fn-featured").forEach(function(el) {
+  el.style.opacity = "0";
+  el.style.transform = "translateY(18px)";
+  el.style.transition = "opacity .6s ease, transform .6s ease";
+  io.observe(el);
+});
+</script>
+
+{% endblock %}

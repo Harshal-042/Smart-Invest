@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<head>
+    <style>
+body{
+    margin:0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg,#0f2027,#1a2a33,#233b46);
+    color:white;
+}
+.card{
+    background: rgba(255,255,255,0.07);
+    border-radius:15px;
+    backdrop-filter: blur(10px);
+    color:white;
+}
+</style>
+
+</head>
+
+<h2 class="mb-4">{{ plan }} - Top Assets</h2>
+
+<div class="card shadow p-4">
+    <ul class="list-group">
+        {% for asset in assets %}
+        <li class="list-group-item">{{ asset }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<a href="{{ url_for('dashboard') }}" class="btn btn-success mt-4">
+    Go To Dashboard
+</a>
+
+{% endblock %}

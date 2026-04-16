@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SmartInvest Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#00ffae44;border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:#00ffae88}
+
+/* ── Base ── */
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:#0b1a24;
+  color:#e2e8f0;
+  letter-spacing:0.3px;
+}
+
+/* ── Sidebar ── */
+.sidebar{
+  width:260px;
+  height:100vh;
+  position:fixed;
+  top:0;left:0;
+  background:#0d1f2b;
+  border-right:1px solid rgba(0,255,174,0.08);
+  display:flex;
+  flex-direction:column;
+  overflow-y:auto;
+  z-index:100;
+}
+
+.sidebar-logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:28px 24px 20px;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  margin-bottom:8px;
+}
+
+.sidebar-logo-icon{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,#00ffae,#00c3ff);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:#0b1a24;font-weight:700;
+  flex-shrink:0;
+}
+
+.sidebar-logo h3{
+  margin:0;
+  font-size:17px;
+  font-weight:700;
+  color:#fff;
+  letter-spacing:0.5px;
+}
+
+.sidebar-logo h3 span{color:#00ffae}
+
+.nav-section-label{
+  font-size:10px;
+  font-weight:600;
+  color:#4a6070;
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  padding:14px 24px 6px;
+}
+
+.sidebar a{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 24px;
+  color:#7a9bb0;
+  text-decoration:none;
+  transition:.25s;
+  font-size:13.5px;
+  font-weight:500;
+  border-left:3px solid transparent;
+  position:relative;
+}
+
+.sidebar a i{width:18px;text-align:center;font-size:14px;}
+
+.sidebar a:hover{
+  background:rgba(0,255,174,0.06);
+  color:#00ffae;
+  border-left-color:rgba(0,255,174,0.4);
+}
+
+.sidebar a.active{
+  background:rgba(0,255,174,0.1);
+  color:#00ffae;
+  border-left-color:#00ffae;
+}
+
+.sidebar-footer{
+  margin-top:auto;
+  padding:16px 24px;
+  border-top:1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-footer a{
+  display:flex;align-items:center;gap:10px;
+  color:#ff5c5c;text-decoration:none;
+  font-size:13px;padding:8px 0;transition:.2s;
+}
+
+.sidebar-footer a:hover{opacity:.75}
+
+/* ── Main ── */
+.main{
+  margin-left:260px;
+  padding:32px 36px;
+  min-height:100vh;
+  animation:fadeUp .6s ease both;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ── Header ── */
+.dashboard-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:32px;
+}
+
+.dashboard-header h2{
+  font-size:22px;font-weight:700;color:#fff;margin:0;
+}
+
+.dashboard-header h2 span{color:#00ffae}
+
+.header-right{display:flex;align-items:center;gap:12px;}
+
+.welcome-pill{
+  background:rgba(0,255,174,0.1);
+  border:1px solid rgba(0,255,174,0.2);
+  color:#00ffae;
+  padding:7px 16px;border-radius:30px;
+  font-size:13px;font-weight:500;
+}
+
+.datetime-badge{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.08);
+  color:#7a9bb0;
+  padding:7px 14px;border-radius:30px;
+  font-size:12px;
+  font-family:'Space Mono',monospace;
+}
+
+/* ── Section Titles ── */
+.section-title{
+  font-size:15px;font-weight:700;color:#fff;
+  margin-bottom:18px;
+  display:flex;align-items:center;gap:10px;
+}
+
+.section-title::after{
+  content:'';flex:1;height:1px;
+  background:rgba(255,255,255,0.06);
+  margin-left:4px;
+}
+
+/* ── Cards ── */
+.card-modern{
+  background:#0f2435;
+  border-radius:16px;
+  padding:24px;
+  border:1px solid rgba(255,255,255,0.07);
+  transition:.3s;
+  position:relative;
+  overflow:hidden;
+}
+
+.card-modern::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,#00ffae,#00c3ff);
+  opacity:0;transition:.3s;
+}
+
+.card-modern:hover{
+  transform:translateY(-4px);
+  border-color:rgba(0,255,174,0.15);
+  box-shadow:0 16px 40px rgba(0,0,0,.4);
+}
+
+.card-modern:hover::before{opacity:1}
+
+.card-label{
+  font-size:11px;font-weight:600;
+  color:#4a6070;
+  text-transform:uppercase;letter-spacing:1.2px;
+  margin-bottom:14px;
+}
+
+/* ── Score Ring ── */
+.score-ring{
+  width:140px;height:140px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  margin:auto;
+  font-size:26px;font-weight:700;
+  font-family:'Space Mono',monospace;
+  background:conic-gradient(#00ffae 0%,rgba(255,255,255,0.06) 0%);
+  position:relative;
+}
+
+.score-ring::after{
+  content:'';position:absolute;inset:10px;
+  border-radius:50%;background:#0f2435;
+}
+
+.score-ring span{position:relative;z-index:1;}
+
+.health-label{
+  font-size:12px;font-weight:600;
+  padding:4px 14px;border-radius:20px;
+  display:inline-block;margin-top:12px;
+}
+
+/* ── Monthly Summary Grid ── */
+.summary-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;
+}
+
+.summary-item{
+  background:rgba(255,255,255,0.04);
+  border-radius:10px;padding:10px 12px;
+  border:1px solid rgba(255,255,255,0.06);
+}
+
+.summary-item .s-label{
+  font-size:10px;color:#4a6070;
+  text-transform:uppercase;letter-spacing:1px;
+  margin-bottom:4px;
+  display:flex;align-items:center;gap:5px;
+}
+
+.summary-item .s-label i{font-size:10px}
+
+.summary-item .s-value{font-size:14px;font-weight:600;color:#e2e8f0;}
+
+/* ── Plan Card ── */
+.plan-name{
+  font-size:22px;font-weight:700;color:#00ffae;
+  margin-bottom:6px;line-height:1.2;
+}
+
+.plan-sub{font-size:12px;color:#4a6070;margin-bottom:16px;}
+
+/* ── Chart Cards ── */
+.chart-card-title{
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:600;color:#c8d8e4;
+  margin-bottom:16px;
+}
+
+.chart-card-title i{color:#00ffae;font-size:13px;}
+
+.chart-box{height:280px;position:relative;}
+
+/* ── Goal Section ── */
+.goal-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px;
+}
+
+.goal-stat-item{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:12px;padding:14px 16px;text-align:center;
+}
+
+.goal-stat-item .gs-label{
+  font-size:10px;color:#4a6070;
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;
+}
+
+.goal-stat-item .gs-value{
+  font-size:15px;font-weight:700;color:#fff;
+  font-family:'Space Mono',monospace;
+}
+
+.goal-bar{
+  width:0%;border-radius:10px;height:100%;
+  transition:width 1.6s cubic-bezier(.4,0,.2,1);
+}
+
+.goal-bar.low{background:linear-gradient(90deg,#ff6b6b,#ff3b3b)}
+.goal-bar.medium{background:linear-gradient(90deg,#ffc107,#ff9800)}
+.goal-bar.high{background:linear-gradient(90deg,#00ffae,#00c3ff)}
+
+/* ── Booking Cards ── */
+.booking-card{
+  background:#0f2435;
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:14px;transition:.3s;
+  border-left:4px solid transparent;overflow:hidden;
+}
+
+.booking-card.upcoming{border-left-color:#00ffae}
+.booking-card.cancelled{border-left-color:#ff5c5c}
+
+.booking-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 12px 32px rgba(0,0,0,.35);
+}
+
+.advisor-avatar{
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,#00ffae,#00c3ff);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:20px;color:#0b1a24;margin:auto;
+}
+
+.booking-meta{
+  display:flex;align-items:center;gap:6px;
+  font-size:12.5px;color:#7a9bb0;margin-bottom:4px;flex-wrap:wrap;
+}
+
+.booking-meta i{font-size:11px;color:#4a6070}
+
+.countdown-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,193,7,0.1);
+  border:1px solid rgba(255,193,7,0.2);
+  color:#ffc107;
+  padding:4px 12px;border-radius:20px;
+  font-size:11.5px;font-weight:500;margin-top:8px;
+}
+
+/* ── Asset Cards ── */
+.asset-card{
+  background:#0f2435;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,0.07);
+  transition:.3s;
+  display:flex;flex-direction:column;min-height:200px;
+}
+
+.asset-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 14px 36px rgba(0,0,0,.38);
+  border-color:rgba(0,255,174,0.18);
+}
+
+.asset-card-header{
+  padding:18px 18px 12px;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+}
+
+.asset-title{
+  font-size:14px;font-weight:700;color:#fff;
+  margin-bottom:8px;line-height:1.3;
+}
+
+.asset-tag{
+  display:inline-block;font-size:11px;font-weight:600;
+  padding:3px 10px;border-radius:20px;letter-spacing:0.4px;
+}
+
+.asset-tag.aggressive{background:rgba(255,91,91,0.15);color:#ff5b5b}
+.asset-tag.conservative{background:rgba(0,195,255,0.15);color:#00c3ff}
+.asset-tag.balanced{background:rgba(255,193,7,0.15);color:#ffc107}
+.asset-tag.default{background:rgba(0,255,174,0.15);color:#00ffae}
+
+.asset-body{padding:14px 18px;flex:1;}
+
+.asset-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);
+}
+
+.asset-row:last-child{border-bottom:none}
+
+.asset-row-left{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;color:#4a6070;
+  text-transform:uppercase;letter-spacing:0.8px;
+}
+
+.asset-row-left i{width:16px;text-align:center;font-size:12px;}
+
+.asset-row-right{font-size:13px;font-weight:600;}
+
+.risk-high{color:#ff5c5c}
+.risk-medium{color:#ffcc00}
+.risk-low{color:#4ade80}
+
+/* ── Buttons ── */
+.btn-si-primary{
+  background:linear-gradient(135deg,#00ffae,#00c3ff);
+  color:#0b1a24;border:none;
+  padding:8px 18px;border-radius:8px;
+  font-size:12.5px;font-weight:700;cursor:pointer;
+  transition:.2s;text-decoration:none;display:inline-block;
+}
+
+.btn-si-primary:hover{opacity:.85;color:#0b1a24}
+
+.btn-si-outline{
+  background:transparent;color:#7a9bb0;
+  border:1px solid rgba(255,255,255,0.12);
+  padding:7px 16px;border-radius:8px;
+  font-size:12px;font-weight:500;cursor:pointer;
+  transition:.2s;text-decoration:none;display:inline-block;
+}
+
+.btn-si-outline:hover{border-color:rgba(0,255,174,0.3);color:#00ffae}
+
+.green{color:#00ffae}
+
+#pieCenter{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;pointer-events:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<div class="sidebar">
+
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">S</div>
+    <h3>Smart<span>Invest</span></h3>
+  </div>
+
+  <div class="nav-section-label">Main</div>
+  <a href="/dashboard" class="active"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+  <a href="/recommendation"><i class="fa-solid fa-lightbulb"></i> Investment AI</a>
+  <a href="/goal_planner"><i class="fa-solid fa-bullseye"></i> Goal Planner</a>
+  <a href="/calculators"><i class="fa-solid fa-calculator"></i> Calculators</a>
+
+  <div class="nav-section-label">Explore</div>
+  <a href="{{ url_for('advisor_list') }}"><i class="fa-solid fa-user-tie"></i> Investment Advisors</a>
+  <a href="/finance_hub"><i class="fa-solid fa-newspaper"></i> Open Finance Hub</a>
+  <a href="/learn"><i class="fa-solid fa-video"></i> Learn</a>
+
+  <div class="nav-section-label">Account</div>
+  <a href="/financial_profile"><i class="fa-solid fa-user"></i> Update Profile</a>
+
+  <div class="sidebar-footer">
+    <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+</div>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<div class="main">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h2>Financial <span>Overview</span></h2>
+    <div class="header-right">
+      <div class="datetime-badge" id="liveDatetime"></div>
+      <div class="welcome-pill">👋 Welcome, {{ user_name }}</div>
+    </div>
+  </div>
+
+  <!-- TOP STAT CARDS -->
+  <div class="row g-4">
+
+    <!-- Health Score -->
+    <div class="col-md-4">
+      <div class="card-modern text-center" style="min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <div class="card-label">Financial Health Score</div>
+        <div class="score-ring mt-2" id="healthRing">
+          <span id="healthValue">0%</span>
+        </div>
+        <span class="health-label" id="healthLabel" style="background:rgba(0,255,174,0.12);color:#00ffae;">
+          {{ health_status }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Selected Plan -->
+    <div class="col-md-4">
+      <div class="card-modern" style="min-height:230px;">
+        <div class="card-label">Active Investment Plan</div>
+        <div class="plan-name">{{ selected_plan.category_name if selected_plan else "No Plan Selected" }}</div>
+        <div class="plan-sub">
+          {% if selected_plan and selected_plan.description %}
+            {{ selected_plan.description }}
+          {% else %}
+            Choose a plan tailored to your financial goals
+          {% endif %}
+        </div>
+        <a href="/recommendation" class="btn-si-primary">
+          <i class="fa-solid fa-shuffle" style="font-size:11px;margin-right:5px;"></i>Change Plan
+        </a>
+      </div>
+    </div>
+
+    <!-- Monthly Summary -->
+    <div class="col-md-4">
+      <div class="card-modern" style="min-height:230px;">
+        <div class="card-label">Monthly Summary</div>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <div class="s-label"><i class="fa-solid fa-indian-rupee-sign"></i> Income</div>
+            <div class="s-value">₹<span class="count-number">{{ profile.monthly_income }}</span></div>
+          </div>
+          <div class="summary-item">
+            <div class="s-label"><i class="fa-solid fa-piggy-bank"></i> Savings</div>
+            <div class="s-value">₹<span class="count-number">{{ profile.monthly_savings }}</span></div>
+          </div>
+          <div class="summary-item">
+            <div class="s-label"><i class="fa-solid fa-shield-halved"></i> Risk</div>
+            <div class="s-value">{{ profile.risk_level }}</div>
+          </div>
+          <div class="summary-item">
+            <div class="s-label"><i class="fa-solid fa-flag"></i> Goal</div>
+            <div class="s-value" style="font-size:12px;">{{ profile.goal_type }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CHARTS -->
+  <div class="row g-4 mt-2">
+
+    <div class="col-md-6">
+      <div class="card-modern">
+        <div class="chart-card-title">
+          <i class="fa-solid fa-chart-pie"></i> Investor Preference
+        </div>
+        <div class="chart-box">
+          <canvas id="pieChart"></canvas>
+          <div id="pieCenter">
+            <div id="pieCenterVal" style="font-size:20px;font-weight:700;color:#00ffae;font-family:'Space Mono',monospace;">0%</div>
+            <div id="pieCenterName" style="font-size:10px;color:#4a6070;letter-spacing:0.8px;text-transform:uppercase;margin-top:3px;">Portfolio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card-modern">
+        <div class="chart-card-title">
+          <i class="fa-solid fa-chart-line"></i> Growth Projection
+        </div>
+        <div class="chart-box">
+          <canvas id="lineChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- GOAL SECTION -->
+  {% if goal %}
+  {% set progress = goal.progress_percent %}
+  {% set shortfall = goal.goal_amount - goal.projected_value %}
+
+  <div class="row g-4 mt-2">
+    <div class="col-md-12">
+      <div class="card-modern">
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+          <div class="section-title" style="margin-bottom:0;flex:1;">🎯 Goal Performance Overview</div>
+          <div style="display:flex;gap:8px;">
+            <a href="{{ url_for('view_goal', goal_id=goal.id) }}" class="btn-si-primary" style="font-size:12px;padding:7px 14px;">View Analysis</a>
+            <a href="{{ url_for('goal_planner') }}" class="btn-si-outline" style="font-size:12px;padding:7px 14px;">Adjust Goal</a>
+          </div>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.05);border-radius:10px;height:12px;overflow:hidden;margin-bottom:6px;">
+          <div class="progress-bar goal-bar" data-progress="{{ progress }}" style="height:100%;border-radius:10px;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#4a6070;margin-bottom:16px;">
+          <span>0%</span>
+          <span>{{ "%.1f"|format(progress) }}% achieved</span>
+          <span>100%</span>
+        </div>
+
+        <div class="goal-stats">
+          <div class="goal-stat-item">
+            <div class="gs-label">🎯 Target</div>
+            <div class="gs-value">₹{{ "{:,.0f}".format(goal.goal_amount) }}</div>
+          </div>
+          <div class="goal-stat-item">
+            <div class="gs-label">📈 Projected</div>
+            <div class="gs-value green">₹{{ "{:,.0f}".format(goal.projected_value) }}</div>
+          </div>
+          <div class="goal-stat-item">
+            <div class="gs-label">💰 Required SIP</div>
+            <div class="gs-value">₹{{ "{:,.0f}".format(goal.required_sip) }}</div>
+          </div>
+          <div class="goal-stat-item">
+            <div class="gs-label">⚠️ Gap</div>
+            <div class="gs-value {% if shortfall > 0 %}risk-high{% else %}green{% endif %}">
+              ₹{{ "{:,.0f}".format(shortfall if shortfall > 0 else 0) }}
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ADVISORY SESSIONS -->
+  <div class="section-title mt-5">
+    <i class="fa-solid fa-calendar-check" style="color:#00ffae;font-size:14px;"></i> Upcoming Advisory Sessions
+  </div>
+
+  {% if bookings %}
+  {% for booking in bookings %}
+  <div class="booking-card p-4 mb-3 {% if booking.status == 'Upcoming' %}upcoming{% else %}cancelled{% endif %}">
+    <div class="row align-items-center g-3">
+
+      <div class="col-md-1 text-center">
+        <div class="advisor-avatar">{{ booking.advisor_name[0] }}</div>
+      </div>
+
+      <div class="col-md-7">
+        <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;">{{ booking.advisor_name }}</div>
+        <div class="booking-meta">
+          <i class="fa-regular fa-calendar"></i> {{ booking.booking_date }}
+          <span style="opacity:.35;margin:0 4px;">|</span>
+          <i class="fa-regular fa-clock"></i> {{ booking.booking_time }}
+          <span style="opacity:.35;margin:0 4px;">|</span>
+          {% if booking.mode == "Video Call" %}
+          <i class="fa-solid fa-video" style="color:#00c3ff;"></i>
+          <span style="color:#00c3ff;">Video Call</span>
+          {% else %}
+          <i class="fa-solid fa-phone" style="color:#00ffae;"></i>
+          <span style="color:#00ffae;">Phone Call</span>
+          {% endif %}
+        </div>
+        <div class="countdown-pill countdown" data-datetime="{{ booking.booking_date }} {{ booking.booking_time }}">
+          <i class="fa-solid fa-hourglass-half"></i> Loading…
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        {% if booking.status == 'Upcoming' %}
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+          <span style="background:rgba(0,255,174,0.12);color:#00ffae;border:1px solid rgba(0,255,174,0.25);padding:4px 12px;border-radius:20px;font-size:11.5px;font-weight:600;">● Upcoming</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+            <a href="/cancel_booking/{{ booking.id }}" class="btn btn-danger btn-sm" onclick="return confirm('Cancel this booking?');">Cancel</a>
+            <a href="/reschedule_booking/{{ booking.id }}" class="btn btn-warning btn-sm">Reschedule</a>
+          </div>
+        </div>
+        {% elif booking.status == 'Cancelled' %}
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+          <span style="background:rgba(255,92,92,0.12);color:#ff5c5c;border:1px solid rgba(255,92,92,0.25);padding:4px 12px;border-radius:20px;font-size:11.5px;font-weight:600;">● Cancelled</span>
+          <a href="/delete_booking/{{ booking.id }}" class="btn btn-secondary btn-sm" onclick="return confirm('Delete permanently?');">Delete</a>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <p style="color:#4a6070;font-size:13px;">No bookings yet. Book a session with an advisor to get started.</p>
+  {% endif %}
+
+  <!-- INVESTMENT INSIGHTS -->
+  <div class="section-title mt-5">
+    <i class="fa-solid fa-lightbulb" style="color:#00ffae;font-size:14px;"></i> Investment Insights
+  </div>
+
+  {% if recommended_assets %}
+  <div class="row g-4">
+    {% for asset in recommended_assets %}
+    <div class="col-md-6 col-lg-4">
+      <div class="asset-card">
+
+        <div class="asset-card-header">
+          <div class="asset-title">{{ asset.name }}</div>
+          <span class="asset-tag
+            {% set s = asset.strategy | lower %}
+            {% if 'aggressive' in s or 'growth' in s %}aggressive
+            {% elif 'conservative' in s or 'safe' in s %}conservative
+            {% elif 'balanced' in s %}balanced
+            {% else %}default{% endif %}">
+            {{ asset.strategy }}
+          </span>
+        </div>
+
+        <div class="asset-body">
+          <div class="asset-row">
+            <div class="asset-row-left">
+              <i class="fa-solid fa-shield-halved"></i> Risk Level
+            </div>
+            <div class="asset-row-right {% if asset.risk == 'High' %}risk-high{% elif asset.risk == 'Medium' %}risk-medium{% else %}risk-low{% endif %}">
+              {{ asset.risk }}
+            </div>
+          </div>
+          <div class="asset-row">
+            <div class="asset-row-left">
+              <i class="fa-solid fa-chart-line"></i> Expected Return
+            </div>
+            <div class="asset-row-right green">{{ asset.expected_return }}</div>
+          </div>
+          <div class="asset-row">
+            <div class="asset-row-left">
+              <i class="fa-regular fa-calendar"></i> Min Duration
+            </div>
+            <div class="asset-row-right">{{ asset.min_duration }} Yrs</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="color:#4a6070;font-size:13px;">No plan selected yet. Go to Investment AI to get recommendations.</p>
+  {% endif %}
+
+</div><!-- /main -->
+
+<!-- ══════════════ SCRIPTS ══════════════ -->
+<script>
+
+const labels     = {{ chart_labels | tojson }};
+const values     = {{ chart_values | tojson }};
+const growthData = {{ growth_data | tojson }};
+const goalTarget = {{ goal_target_line | tojson }};
+
+/* ── Live date/time ── */
+function updateDatetime(){
+  const now = new Date();
+  document.getElementById('liveDatetime').textContent =
+    now.toLocaleString('en-IN',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true});
+}
+updateDatetime();
+setInterval(updateDatetime, 30000);
+
+/* ── Doughnut chart ── */
+const pieChartInstance = new Chart(document.getElementById('pieChart'), {
+  type: 'doughnut',
+  data: {
+    labels: labels,
+    datasets: [{
+      data: values,
+      backgroundColor: ['#00ffae','#00c3ff','#ffd700','#ff6b6b'],
+      borderWidth: 3,
+      borderColor: '#0f2435',
+      hoverOffset: 12
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '70%',
+    animation: {
+      duration: 1400,
+      easing: 'easeInOutQuart',
+      animateRotate: true,
+      animateScale: false,
+      onProgress: function(anim) {
+        const pct = Math.round(anim.currentStep / anim.numSteps * 100);
+        document.getElementById('pieCenterVal').textContent = pct + '%';
+      },
+      onComplete: function() {
+        document.getElementById('pieCenterVal').textContent = '100%';
+        document.getElementById('pieCenterName').textContent = 'Allocated';
+      }
+    },
+    plugins: {
+      legend: {
+        labels: {
+          color: '#7a9bb0',
+          padding: 16,
+          font: { size: 12, family: 'Poppins' },
+          usePointStyle: true,
+          pointStyleWidth: 10
+        }
+      }
+    }
+  }
+});
+
+document.getElementById('pieChart').addEventListener('mousemove', function(e) {
+  const pts = pieChartInstance.getElementsAtEventForMode(e, 'nearest', { intersect: true }, false);
+  if (pts.length) {
+    const i = pts[0].index;
+    document.getElementById('pieCenterVal').textContent = values[i] + '%';
+    document.getElementById('pieCenterName').textContent = labels[i];
+  }
+});
+document.getElementById('pieChart').addEventListener('mouseleave', function() {
+  document.getElementById('pieCenterVal').textContent = '100%';
+  document.getElementById('pieCenterName').textContent = 'Allocated';
+});
+
+/* ── Line chart with progressive reveal ── */
+const lineChart = new Chart(document.getElementById('lineChart'), {
+  type: 'line',
+  data: {
+    labels: growthData.map((_, i) => "Yr " + (i + 1)),
+    datasets: [
+      {
+        label: 'Projected Growth',
+        data: new Array(growthData.length).fill(null),
+        borderColor: '#00ffae',
+        borderWidth: 2.5,
+        backgroundColor: 'rgba(0,255,174,0.1)',
+        fill: true,
+        tension: 0.45,
+        pointRadius: 3,
+        pointBackgroundColor: '#00ffae',
+        pointBorderColor: '#0f2435',
+        pointBorderWidth: 2
+      },
+      {
+        label: 'Goal Target',
+        data: goalTarget,
+        borderColor: '#ff6b6b',
+        borderDash: [6, 6],
+        borderWidth: 2,
+        fill: false,
+        pointRadius: 0
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    plugins: {
+      legend: {
+        labels: {
+          color: '#7a9bb0',
+          font: { size: 12, family: 'Poppins' },
+          usePointStyle: true,
+          pointStyleWidth: 10
+        }
+      }
+    },
+    scales: {
+      x: {
+        ticks: { color: '#4a6070', font: { size: 11 } },
+        grid: { color: 'rgba(255,255,255,0.04)' }
+      },
+      y: {
+        ticks: {
+          color: '#4a6070',
+          font: { size: 11 },
+          callback: v => '₹' + (v >= 100000 ? (v/100000).toFixed(1)+'L' : (v/1000).toFixed(0)+'K')
+        },
+        grid: { color: 'rgba(255,255,255,0.04)' }
+      }
+    }
+  }
+});
+
+(function() {
+  const totalPoints = growthData.length;
+  const totalFrames = 80;
+  let frame = 0;
+  function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+  function step(){
+    frame++;
+    const progress  = easeOutCubic(Math.min(frame / totalFrames, 1));
+    const showCount = Math.ceil(progress * totalPoints);
+    const slice = new Array(totalPoints).fill(null);
+    for(let i = 0; i < showCount; i++) slice[i] = growthData[i];
+    lineChart.data.datasets[0].data = slice;
+    lineChart.update('none');
+    if(frame < totalFrames) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+})();
+
+/* ── Health score ring ── */
+const healthScore = {{ health_score }};
+let current = 0;
+const ring      = document.getElementById("healthRing");
+const valueText = document.getElementById("healthValue");
+const hlabel    = document.getElementById("healthLabel");
+
+if(healthScore < 50){
+  hlabel.style.background = 'rgba(255,92,92,0.12)';
+  hlabel.style.color = '#ff5c5c';
+} else if(healthScore < 75){
+  hlabel.style.background = 'rgba(255,193,7,0.12)';
+  hlabel.style.color = '#ffc107';
+}
+
+function animateHealth(){
+  if(current <= healthScore){
+    let color = '#00ffae';
+    if(healthScore < 50) color = '#ff5c5c';
+    else if(healthScore < 75) color = '#ffc107';
+    ring.style.background = `conic-gradient(${color} ${current}%, rgba(255,255,255,0.05) ${current}%)`;
+    valueText.innerText = current + '%';
+    current++;
+    requestAnimationFrame(animateHealth);
+  }
+}
+animateHealth();
+
+/* ── Counter animation ── */
+function animateCounters(){
+  document.querySelectorAll('.count-number').forEach(counter => {
+    let target = parseInt(counter.innerText.replace(/,/g,''));
+    let count = 0, speed = target / 80;
+    function update(){
+      count += speed;
+      if(count < target){
+        counter.innerText = Math.floor(count).toLocaleString('en-IN');
+        requestAnimationFrame(update);
+      } else {
+        counter.innerText = target.toLocaleString('en-IN');
+      }
+    }
+    update();
+  });
+}
+document.addEventListener("DOMContentLoaded", animateCounters);
+
+/* ── Goal progress bar ── */
+document.addEventListener("DOMContentLoaded", function(){
+  const bar = document.querySelector(".goal-bar");
+  if(bar){
+    let progress = parseFloat(bar.getAttribute("data-progress"));
+    if(progress < 50) bar.classList.add("low");
+    else if(progress < 80) bar.classList.add("medium");
+    else bar.classList.add("high");
+    setTimeout(() => { bar.style.width = progress + "%"; }, 300);
+  }
+});
+
+/* ── Countdown timers ── */
+function startCountdown(){
+  document.querySelectorAll(".countdown").forEach(el => {
+    const meetingTime = new Date(el.dataset.datetime).getTime();
+    function updateTimer(){
+      const distance = meetingTime - Date.now();
+      if(distance <= 0){
+        el.innerHTML = '<i class="fa-solid fa-check"></i> Meeting Completed';
+        return;
+      }
+      const d = Math.floor(distance / 86400000);
+      const h = Math.floor((distance / 3600000) % 24);
+      const m = Math.floor((distance / 60000) % 60);
+      el.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> Starts in: ${d}d ${h}h ${m}m`;
+    }
+    updateTimer();
+    setInterval(updateTimer, 60000);
+  });
+}
+startCountdown();
+
+</script>
+</body>
+</html>

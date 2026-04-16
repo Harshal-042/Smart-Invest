@@ -1,0 +1,584 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+:root {
+  --bg:     #0b1a24;
+  --bg2:    #0d1f2b;
+  --bg3:    #0f2435;
+  --accent: #00ffae;
+  --a2:     #00c3ff;
+  --text:   #e2e8f0;
+  --muted:  #7a9bb0;
+  --dim:    #4a6070;
+  --gold:   #ffd700;
+  --red:    #ff6b6b;
+  --purple: #7b61ff;
+}
+
+.fa-page {
+  min-height: 100vh;
+  padding: 52px 24px 80px;
+  font-family: 'Poppins', sans-serif;
+  color: var(--text);
+  position: relative;
+}
+
+/* grid + glows */
+.fa-grid-bg {
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,174,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,174,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gmv 22s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+@keyframes gmv { to { background-position: 60px 60px; } }
+
+.fa-glow1 {
+  position: fixed; width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(255,215,0,0.04) 0%, transparent 70%);
+  top: -200px; right: -200px;
+  pointer-events: none; z-index: 0;
+  animation: gb 12s ease-in-out infinite;
+}
+.fa-glow2 {
+  position: fixed; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,255,174,0.04) 0%, transparent 70%);
+  bottom: -150px; left: -150px;
+  pointer-events: none; z-index: 0;
+  animation: gb 14s ease-in-out infinite reverse;
+}
+@keyframes gb {
+  0%,100% { transform: scale(1); }
+  50%     { transform: scale(1.07) translateY(20px); }
+}
+
+.fa-inner {
+  position: relative; z-index: 1;
+  max-width: 1200px; margin: 0 auto;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── back link ── */
+.btn-back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--muted); text-decoration: none; font-size: 13.5px;
+  font-weight: 600; margin-bottom: 32px; transition: color .2s;
+  animation: fadeUp .5s ease both;
+}
+.btn-back-link:hover { color: var(--gold); }
+
+/* ── header ── */
+.fa-header {
+  text-align: center; margin-bottom: 48px;
+  animation: fadeUp .6s ease both;
+}
+
+.fa-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,215,0,0.08); border: 1px solid rgba(255,215,0,0.22);
+  color: var(--gold); font-size: 11px; font-weight: 600;
+  padding: 6px 16px; border-radius: 30px;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;
+}
+
+.pulse-dot {
+  width: 6px; height: 6px; background: var(--gold); border-radius: 50%;
+  animation: pd 2s ease infinite;
+}
+@keyframes pd {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%     { opacity:.4; transform:scale(1.6); }
+}
+
+.fa-header h1 {
+  font-size: 34px; font-weight: 800; color: #fff;
+  margin-bottom: 10px; line-height: 1.2;
+}
+.fa-header h1 span {
+  background: linear-gradient(135deg, var(--gold), #ff9d00);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.fa-header p { font-size: 14.5px; color: var(--muted); }
+
+/* ── toolbar ── */
+.fa-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap; margin-bottom: 36px;
+  animation: fadeUp .6s ease both .1s;
+}
+
+.fa-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.fa-tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 18px; border-radius: 20px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: 13px; font-weight: 600; color: var(--muted);
+  cursor: pointer; transition: all .25s;
+}
+.fa-tab:hover { color: var(--gold); border-color: rgba(255,215,0,0.22); }
+.fa-tab.active { background: rgba(255,215,0,0.1); border-color: rgba(255,215,0,0.3); color: var(--gold); }
+.fa-tab i { font-size: 12px; }
+
+.fa-search-wrap { position: relative; }
+.fa-search-wrap i {
+  position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--dim); font-size: 13px; pointer-events: none;
+}
+.fa-search-wrap input {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px; padding: 10px 14px 10px 40px;
+  font-size: 13.5px; font-family: 'Poppins',sans-serif;
+  color: var(--text); outline: none; width: 240px; transition: all .25s;
+}
+.fa-search-wrap input::placeholder { color: var(--dim); }
+.fa-search-wrap input:focus {
+  border-color: rgba(255,215,0,0.35);
+  background: rgba(255,215,0,0.03);
+  box-shadow: 0 0 0 3px rgba(255,215,0,0.06);
+  width: 280px;
+}
+
+/* results info */
+.results-info {
+  font-size: 13px; color: var(--dim); margin-bottom: 28px;
+  animation: fadeUp .6s ease both .15s;
+}
+.results-info span { color: var(--gold); font-weight: 700; font-family: 'Space Mono', monospace; }
+
+/* ── featured article (horizontal) ── */
+.fa-featured {
+  background: var(--bg3);
+  border: 1px solid rgba(255,215,0,0.12);
+  border-radius: 22px; overflow: hidden;
+  display: grid; grid-template-columns: 1.2fr 1fr;
+  margin-bottom: 32px; position: relative;
+  transition: all .35s;
+  animation: fadeUp .6s ease both .15s;
+}
+
+.fa-featured::before {
+  content: ''; position: absolute; top:0; left:0; right:0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), #ff9d00);
+}
+
+.fa-featured:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 50px rgba(0,0,0,.4);
+  border-color: rgba(255,215,0,0.2);
+}
+
+.fa-featured-img {
+  width: 100%; height: 320px; object-fit: cover; display: block;
+}
+
+.fa-featured-img-ph {
+  width: 100%; height: 320px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 64px;
+}
+
+.fa-featured-body {
+  padding: 36px 32px;
+  display: flex; flex-direction: column; justify-content: center; gap: 14px;
+}
+
+.featured-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.25);
+  color: var(--gold); font-size: 11px; font-weight: 700;
+  padding: 5px 12px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: .8px; width: fit-content;
+}
+
+.fa-featured-body h2 {
+  font-size: 22px; font-weight: 800; color: #fff; line-height: 1.35; margin: 0;
+}
+
+.fa-featured-body p {
+  font-size: 14px; color: var(--muted); line-height: 1.7; margin: 0;
+}
+
+.meta-pill {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px; color: var(--dim);
+}
+.meta-pill i { font-size: 11px; }
+
+.fa-featured-meta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+/* ── articles grid ── */
+.fa-grid-cards {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 20px;
+}
+
+.fa-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 18px; overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: all .35s;
+}
+
+.fa-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255,215,0,0.15);
+  box-shadow: 0 20px 48px rgba(0,0,0,.4);
+}
+
+.fa-card-img {
+  width: 100%; height: 180px; object-fit: cover; display: block;
+}
+
+.fa-card-img-ph {
+  width: 100%; height: 180px;
+  display: flex; align-items: center; justify-content: center; font-size: 42px;
+}
+
+.fa-card-body {
+  padding: 20px; flex: 1; display: flex; flex-direction: column; gap: 10px;
+}
+
+/* category tag */
+.cat-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .8px; padding: 3px 10px; border-radius: 20px; width: fit-content;
+}
+.cat-green  { background:rgba(0,255,174,0.1);   color:var(--accent); }
+.cat-blue   { background:rgba(0,195,255,0.1);   color:var(--a2); }
+.cat-gold   { background:rgba(255,215,0,0.1);   color:var(--gold); }
+.cat-red    { background:rgba(255,107,107,0.1); color:var(--red); }
+.cat-purple { background:rgba(123,97,255,0.1);  color:var(--purple); }
+
+.fa-card-title {
+  font-size: 15px; font-weight: 700; color: #fff; line-height: 1.4; margin: 0;
+}
+
+.fa-card-excerpt {
+  font-size: 12.5px; color: var(--muted); line-height: 1.65;
+  margin: 0; flex: 1;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* progress-style read time bar */
+.read-bar-wrap { display: flex; align-items: center; gap: 10px; }
+.read-bar {
+  flex: 1; height: 3px; background: rgba(255,255,255,0.06);
+  border-radius: 10px; overflow: hidden;
+}
+.read-bar-fill {
+  height: 100%; border-radius: 10px;
+  background: linear-gradient(90deg, var(--gold), #ff9d00);
+}
+.read-bar-label { font-size: 11px; color: var(--dim); white-space: nowrap; }
+
+.fa-card-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+/* ── btn read ── */
+.btn-read {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--gold), #ff9d00);
+  font-size: 12px; font-weight: 700; font-family: 'Poppins',sans-serif;
+  color: #0b1a24; text-decoration: none; transition: all .3s;
+}
+.btn-read:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255,215,0,.25); color: #0b1a24; }
+
+/* btn big */
+.btn-read-lg {
+  font-size: 13.5px; padding: 11px 22px;
+}
+
+/* ── empty state ── */
+.empty-state {
+  display: none; text-align: center; padding: 60px 20px; grid-column: 1/-1;
+}
+.empty-state-icon {
+  width: 64px; height: 64px; border-radius: 18px;
+  background: rgba(255,215,0,0.08); border: 1px solid rgba(255,215,0,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; margin: 0 auto 16px;
+}
+.empty-state h4 { font-size: 16px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.empty-state p  { font-size: 13px; color: var(--dim); }
+
+/* ── knowledge stat strip ── */
+.knowledge-strip {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 16px; margin-bottom: 40px;
+  animation: fadeUp .6s ease both .05s;
+}
+
+.ks-box {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 16px; padding: 20px;
+  text-align: center; transition: all .3s;
+}
+.ks-box:hover { border-color: rgba(255,215,0,0.15); transform: translateY(-3px); }
+
+.ks-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; margin: 0 auto 12px;
+}
+
+.ks-val {
+  font-size: 22px; font-weight: 800;
+  font-family: 'Space Mono', monospace; color: #fff; margin-bottom: 4px;
+}
+.ks-val span { color: var(--gold); }
+.ks-lbl { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .8px; }
+
+@media(max-width:900px) {
+  .fa-featured { grid-template-columns: 1fr; }
+  .fa-featured-img, .fa-featured-img-ph { height: 220px; }
+  .fa-grid-cards { grid-template-columns: 1fr 1fr; }
+  .knowledge-strip { grid-template-columns: repeat(2,1fr); }
+}
+@media(max-width:600px) {
+  .fa-header h1 { font-size: 26px; }
+  .fa-grid-cards { grid-template-columns: 1fr; }
+  .fa-toolbar { flex-direction: column; align-items: flex-start; }
+  .fa-search-wrap input { width: 100%; }
+  .fa-search-wrap input:focus { width: 100%; }
+  .knowledge-strip { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+
+<div class="fa-page">
+  <div class="fa-grid-bg"></div>
+  <div class="fa-glow1"></div>
+  <div class="fa-glow2"></div>
+
+  <div class="fa-inner">
+
+    <!-- Back -->
+    <a href="/finance_hub" class="btn-back-link">
+      <i class="fa-solid fa-arrow-left"></i> Back to Finance Hub
+    </a>
+
+    <!-- Header -->
+    <div class="fa-header">
+      <div class="fa-eyebrow"><div class="pulse-dot"></div> Deep Dive</div>
+      <h1>Finance <span>Articles</span></h1>
+      <p>Comprehensive educational resources to sharpen your financial knowledge and investing skills.</p>
+    </div>
+
+    <!-- Knowledge stat strip -->
+    <div class="knowledge-strip">
+      <div class="ks-box">
+        <div class="ks-icon" style="background:rgba(0,255,174,0.1);">📊</div>
+        <div class="ks-val">4<span>+</span></div>
+        <div class="ks-lbl">Articles</div>
+      </div>
+      <div class="ks-box">
+        <div class="ks-icon" style="background:rgba(0,195,255,0.1);">⏱️</div>
+        <div class="ks-val">30<span>+</span></div>
+        <div class="ks-lbl">Min of Content</div>
+      </div>
+      <div class="ks-box">
+        <div class="ks-icon" style="background:rgba(255,215,0,0.1);">🎓</div>
+        <div class="ks-val">3<span>+</span></div>
+        <div class="ks-lbl">Topics Covered</div>
+      </div>
+      <div class="ks-box">
+        <div class="ks-icon" style="background:rgba(123,97,255,0.1);">🌱</div>
+        <div class="ks-val">100<span>%</span></div>
+        <div class="ks-lbl">Beginner Friendly</div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="fa-toolbar">
+      <div class="fa-tabs">
+        <div class="fa-tab active" onclick="filterArticles(this,'all')">
+          <i class="fa-solid fa-border-all"></i> All
+        </div>
+        <div class="fa-tab" onclick="filterArticles(this,'investing')">
+          <i class="fa-solid fa-chart-line"></i> Investing
+        </div>
+        <div class="fa-tab" onclick="filterArticles(this,'economy')">
+          <i class="fa-solid fa-landmark"></i> Economy
+        </div>
+        <div class="fa-tab" onclick="filterArticles(this,'beginners')">
+          <i class="fa-solid fa-seedling"></i> Beginners
+        </div>
+        <div class="fa-tab" onclick="filterArticles(this,'careers')">
+          <i class="fa-solid fa-briefcase"></i> Careers
+        </div>
+      </div>
+      <div class="fa-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="articleSearch" placeholder="Search articles…" onkeyup="searchArticles()">
+      </div>
+    </div>
+
+    <!-- Results info -->
+    <div class="results-info">Showing <span id="countSpan">4</span> articles</div>
+
+    <!-- Featured Article -->
+    <div class="fa-featured article-item" data-cat="investing">
+      <img src="/static/blog_images/sip.jpg" class="fa-featured-img"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+      <div class="fa-featured-img-ph" style="display:none;background:rgba(0,255,174,0.05);">📊</div>
+      <div class="fa-featured-body">
+        <div class="featured-badge"><i class="fa-solid fa-star"></i> Must Read</div>
+        <h2>Stock Market Basics — A Complete Beginner's Guide</h2>
+        <p>Understand how stock markets work, how companies are valued, how investors earn returns through capital appreciation and dividends, and what every first-time investor must know before buying their first stock.</p>
+        <div class="fa-featured-meta">
+          <div class="meta-pill"><i class="fa-solid fa-tag"></i> Investing</div>
+          <div class="meta-pill"><i class="fa-regular fa-clock"></i> 8 min read</div>
+          <div class="meta-pill"><i class="fa-solid fa-graduation-cap"></i> Beginner</div>
+        </div>
+        <div style="margin-top:4px;">
+          <a href="/article/stock" class="btn-read btn-read-lg">
+            <i class="fa-solid fa-arrow-right"></i> Read Full Article
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Articles Grid -->
+    <div class="fa-grid-cards" id="articlesGrid">
+
+      <!-- Card 1 -->
+      <div class="fa-card article-item" data-cat="beginners">
+        <img src="/static/blog_images/mutualfund.jpg" class="fa-card-img"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="fa-card-img-ph" style="display:none;background:rgba(0,195,255,0.06);">🗺️</div>
+        <div class="fa-card-body">
+          <div class="cat-tag cat-blue"><i class="fa-solid fa-circle" style="font-size:6px;"></i> Beginners</div>
+          <h5 class="fa-card-title">Beginner Investment Roadmap</h5>
+          <p class="fa-card-excerpt">A clear step-by-step guide covering everything from opening a demat account to choosing your first SIP — designed for investors with zero prior experience.</p>
+          <div class="read-bar-wrap">
+            <div class="read-bar"><div class="read-bar-fill" style="width:70%;"></div></div>
+            <div class="read-bar-label">10 min</div>
+          </div>
+          <div class="fa-card-footer">
+            <div class="meta-pill"><i class="fa-solid fa-graduation-cap"></i> Beginner</div>
+            <a href="/article/roadmap" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="fa-card article-item" data-cat="economy">
+        <img src="/static/blog_images/tax.jpg" class="fa-card-img"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="fa-card-img-ph" style="display:none;background:rgba(255,107,107,0.06);">💸</div>
+        <div class="fa-card-body">
+          <div class="cat-tag cat-red"><i class="fa-solid fa-circle" style="font-size:6px;"></i> Economy</div>
+          <h5 class="fa-card-title">Inflation and Your Money</h5>
+          <p class="fa-card-excerpt">Learn how rising inflation silently erodes your purchasing power, why keeping money in a savings account is risky, and which asset classes historically beat inflation.</p>
+          <div class="read-bar-wrap">
+            <div class="read-bar"><div class="read-bar-fill" style="width:55%;"></div></div>
+            <div class="read-bar-label">6 min</div>
+          </div>
+          <div class="fa-card-footer">
+            <div class="meta-pill"><i class="fa-solid fa-layer-group"></i> Intermediate</div>
+            <a href="/article/inflation" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="fa-card article-item" data-cat="careers">
+        <img src="/static/blog_images/gold.jpg" class="fa-card-img"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="fa-card-img-ph" style="display:none;background:rgba(123,97,255,0.06);">💼</div>
+        <div class="fa-card-body">
+          <div class="cat-tag cat-purple"><i class="fa-solid fa-circle" style="font-size:6px;"></i> Careers</div>
+          <h5 class="fa-card-title">Essential Skills for Today's Finance Professionals</h5>
+          <p class="fa-card-excerpt">From financial modeling and data analysis to communication and risk assessment — the core skills that define successful finance professionals in today's competitive landscape.</p>
+          <div class="read-bar-wrap">
+            <div class="read-bar"><div class="read-bar-fill" style="width:65%;background:linear-gradient(90deg,var(--purple),#a78bfa);"></div></div>
+            <div class="read-bar-label">9 min</div>
+          </div>
+          <div class="fa-card-footer">
+            <div class="meta-pill"><i class="fa-solid fa-briefcase"></i> Professional</div>
+            <a href="/article/skill" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-state-icon">🔍</div>
+        <h4>No articles found</h4>
+        <p>Try a different search term or category filter.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function filterArticles(el, cat) {
+  document.querySelectorAll(".fa-tab").forEach(function(t){ t.classList.remove("active"); });
+  el.classList.add("active");
+
+  var items = document.querySelectorAll(".article-item");
+  var shown = 0;
+  items.forEach(function(item) {
+    var match = cat === "all" || item.getAttribute("data-cat") === cat;
+    item.style.display = match ? "" : "none";
+    if (match) shown++;
+  });
+
+  document.getElementById("countSpan").textContent = shown;
+  document.getElementById("emptyState").style.display = shown <= 1 ? "block" : "none";
+}
+
+function searchArticles() {
+  var q     = document.getElementById("articleSearch").value.toLowerCase();
+  var items = document.querySelectorAll(".article-item");
+  var shown = 0;
+  items.forEach(function(item) {
+    var match = item.innerText.toLowerCase().includes(q);
+    item.style.display = match ? "" : "none";
+    if (match) shown++;
+  });
+  document.getElementById("countSpan").textContent = shown;
+  document.getElementById("emptyState").style.display = shown <= 1 ? "block" : "none";
+}
+
+/* scroll reveal */
+var io = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) {
+    if (e.isIntersecting) {
+      e.target.style.opacity = "1";
+      e.target.style.transform = "translateY(0)";
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll(".fa-card, .fa-featured, .ks-box").forEach(function(el) {
+  el.style.opacity = "0";
+  el.style.transform = "translateY(16px)";
+  el.style.transition = "opacity .6s ease, transform .6s ease";
+  io.observe(el);
+});
+</script>
+
+{% endblock %}

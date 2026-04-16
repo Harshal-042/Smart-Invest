@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartInvest – Smart Financial Planning Made Simple</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* ══════════════ RESET & BASE ══════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0b1a24;
+  --bg2:       #0d1f2b;
+  --bg3:       #0f2435;
+  --accent:    #00ffae;
+  --accent2:   #00c3ff;
+  --gold:      #ffd700;
+  --danger:    #ff6b6b;
+  --text:      #e2e8f0;
+  --muted:     #7a9bb0;
+  --dim:       #4a6070;
+  --border:    rgba(0,255,174,0.10);
+  --border2:   rgba(255,255,255,0.07);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,255,174,0.3); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,255,174,0.55); }
+
+/* ══════════════ TYPOGRAPHY ══════════════ */
+h1, h2, h3, h4, h5 { font-weight: 700; }
+.mono { font-family: 'Space Mono', monospace; }
+.text-accent  { color: var(--accent); }
+.text-accent2 { color: var(--accent2); }
+
+/* ══════════════ BUTTONS ══════════════ */
+.btn-si-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #0b1a24;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 11px 28px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s;
+  letter-spacing: 0.3px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-si-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.15);
+  opacity: 0;
+  transition: 0.3s;
+}
+
+.btn-si-primary:hover::before { opacity: 1; }
+.btn-si-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,255,174,0.35); color: #0b1a24; }
+
+.btn-si-outline {
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 10px 26px;
+  border-radius: 12px;
+  border: 1px solid rgba(0,255,174,0.35);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s;
+}
+
+.btn-si-outline:hover {
+  background: rgba(0,255,174,0.08);
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.btn-si-ghost {
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  font-weight: 500;
+  font-size: 14px;
+  padding: 8px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border2);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.25s;
+}
+
+.btn-si-ghost:hover {
+  background: rgba(255,255,255,0.09);
+  color: var(--text);
+}
+
+/* ══════════════ NAVBAR ══════════════ */
+.si-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  padding: 14px 0;
+  transition: all 0.4s;
+}
+
+.si-navbar.scrolled {
+  background: rgba(13, 31, 43, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(0,255,174,0.08);
+  padding: 10px 0;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+.nav-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.nav-logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: #0b1a24;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.nav-logo-text {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.4px;
+}
+
+.nav-logo-text span { color: var(--accent); }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0; padding: 0;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.nav-links a:hover { color: var(--accent); background: rgba(0,255,174,0.06); }
+
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 6px;
+}
+
+/* mobile nav */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(11, 26, 36, 0.98);
+  backdrop-filter: blur(20px);
+  z-index: 998;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.mobile-nav.open { display: flex; }
+
+.mobile-nav a {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 22px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.mobile-nav a:hover { color: var(--accent); }
+
+.mobile-nav-close {
+  position: absolute;
+  top: 20px; right: 24px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* ══════════════ SECTION SHARED ══════════════ */
+.section-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(0,255,174,0.08);
+  border: 1px solid rgba(0,255,174,0.2);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 30px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.section-badge i { font-size: 11px; }
+
+.section-title-lg {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.section-sub {
+  font-size: 15.5px;
+  color: var(--muted);
+  max-width: 560px;
+  line-height: 1.7;
+}
+
+/* ══════════════ HERO ══════════════ */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 120px 0 80px;
+  overflow: hidden;
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,174,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,174,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridShift 20s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes gridShift {
+  0% { background-position: 0 0; }
+  100% { background-position: 60px 60px; }
+}
+
+.hero-glow-1 {
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,255,174,0.08) 0%, transparent 70%);
+  top: -100px; left: -100px;
+  pointer-events: none;
+  animation: blobFloat 8s ease-in-out infinite;
+}
+
+.hero-glow-2 {
+  position: absolute;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,195,255,0.07) 0%, transparent 70%);
+  bottom: -50px; right: -80px;
+  pointer-events: none;
+  animation: blobFloat 10s ease-in-out infinite reverse;
+}
+
+@keyframes blobFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(30px) scale(1.05); }
+}
+
+.hero-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,255,174,0.07);
+  border: 1px solid rgba(0,255,174,0.18);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 16px;
+  border-radius: 30px;
+  margin-bottom: 22px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  animation: fadeUp 0.6s ease both 0.1s;
+}
+
+.hero-eyebrow .dot {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.4); }
+}
+
+.hero-headline {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.08;
+  margin-bottom: 22px;
+  animation: fadeUp 0.6s ease both 0.2s;
+}
+
+.hero-headline .gradient-text {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subtext {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-bottom: 36px;
+  max-width: 460px;
+  animation: fadeUp 0.6s ease both 0.35s;
+}
+
+.hero-ctas {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  animation: fadeUp 0.6s ease both 0.5s;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 32px;
+  margin-top: 48px;
+  padding-top: 36px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  animation: fadeUp 0.6s ease both 0.65s;
+}
+
+.hero-stat .number {
+  font-size: 26px;
+  font-weight: 800;
+  font-family: 'Space Mono', monospace;
+  color: #fff;
+  line-height: 1.1;
+}
+
+.hero-stat .number span { color: var(--accent); }
+
+.hero-stat .label {
+  font-size: 12px;
+  color: var(--dim);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* ── Hero Visual ── */
+.hero-visual {
+  position: relative;
+  animation: fadeUp 0.8s ease both 0.4s;
+}
+
+.hero-card-main {
+  background: var(--bg3);
+  border: 1px solid rgba(0,255,174,0.12);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 60px rgba(0,255,174,0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-card-main::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+
+.hc-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.hc-topbar-left { font-size: 13px; font-weight: 600; color: var(--text); }
+.hc-topbar-left span { color: var(--dim); font-weight: 400; }
+
+.hc-pill {
+  background: rgba(0,255,174,0.1);
+  border: 1px solid rgba(0,255,174,0.2);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-family: 'Space Mono', monospace;
+}
+
+.hc-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.hc-metric {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+
+.hc-metric .val {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: 'Space Mono', monospace;
+  margin-bottom: 4px;
+}
+
+.hc-metric .lbl { font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.8px; }
+
+.hc-chart-area {
+  height: 90px;
+  position: relative;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.hc-chart-area svg { width: 100%; height: 100%; }
+
+.chart-path-fill { fill: rgba(0,255,174,0.07); }
+
+.chart-path-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation: drawLine 2.5s ease forwards 1s;
+}
+
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
+
+.hc-assets { display: flex; flex-direction: column; gap: 10px; }
+
+.hc-asset-row { display: flex; align-items: center; gap: 10px; }
+
+.hc-asset-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.hc-asset-name { font-size: 12px; color: var(--muted); flex: 1; }
+
+.hc-asset-bar-wrap {
+  flex: 2;
+  height: 5px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.hc-asset-bar {
+  height: 100%;
+  border-radius: 10px;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: barGrow 1.5s ease forwards;
+}
+
+@keyframes barGrow { to { transform: scaleX(1); } }
+
+.hc-asset-pct { font-size: 11px; font-weight: 600; font-family: 'Space Mono', monospace; color: var(--text); min-width: 32px; text-align: right; }
+
+.hfloat {
+  position: absolute;
+  background: var(--bg2);
+  border: 1px solid rgba(0,255,174,0.14);
+  border-radius: 14px;
+  padding: 14px 18px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  animation: floatCard 6s ease-in-out infinite;
+  backdrop-filter: blur(10px);
+  z-index: 2;
+}
+
+.hfloat-1 { top: -24px; right: -32px; animation-delay: 0s; }
+.hfloat-2 { bottom: 40px; left: -40px; animation-delay: 2s; }
+
+@keyframes floatCard {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.hfloat-icon {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.hfloat-val { font-size: 15px; font-weight: 700; font-family: 'Space Mono', monospace; }
+.hfloat-sub { font-size: 10px; color: var(--dim); }
+
+/* ══════════════ FEATURES ══════════════ */
+#features {
+  padding: 100px 0;
+  position: relative;
+}
+
+.features-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.features-header {
+  text-align: center;
+  margin-bottom: 64px;
+}
+
+.features-header .section-sub { margin: 0 auto; }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.feature-card {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 30px;
+  transition: all 0.35s;
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+}
+
+.feature-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  opacity: 0;
+  transition: 0.35s;
+}
+
+.feature-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0,255,174,0.18);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px rgba(0,255,174,0.05);
+}
+
+.feature-card:hover::after { opacity: 1; }
+
+.feature-icon-wrap {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin-bottom: 20px;
+  transition: 0.3s;
+}
+
+.feature-card:hover .feature-icon-wrap { transform: scale(1.1) rotate(-5deg); }
+
+.feature-card h4 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 10px; }
+.feature-card p { font-size: 13.5px; color: var(--muted); line-height: 1.7; margin: 0; }
+
+.feature-tag {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--dim);
+  background: rgba(255,255,255,0.04);
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* ══════════════ HOW IT WORKS ══════════════ */
+#how-it-works {
+  padding: 100px 0;
+  background: linear-gradient(180deg, transparent, rgba(0,255,174,0.02), transparent);
+  position: relative;
+}
+
+.hiw-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.hiw-header { text-align: center; margin-bottom: 72px; }
+
+.hiw-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  position: relative;
+}
+
+.hiw-steps::before {
+  content: '';
+  position: absolute;
+  top: 44px;
+  left: calc(16.67% + 20px);
+  right: calc(16.67% + 20px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,255,174,0.3), rgba(0,195,255,0.3), transparent);
+}
+
+.hiw-step { text-align: center; padding: 0 24px; position: relative; }
+
+.hiw-step-num {
+  width: 88px; height: 88px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 28px;
+  position: relative;
+  z-index: 1;
+  background: var(--bg3);
+  border: 1px solid rgba(0,255,174,0.15);
+  font-size: 28px;
+  font-weight: 800;
+  font-family: 'Space Mono', monospace;
+  color: var(--accent);
+  box-shadow: 0 0 30px rgba(0,255,174,0.08);
+  transition: 0.3s;
+}
+
+.hiw-step:hover .hiw-step-num {
+  background: rgba(0,255,174,0.08);
+  box-shadow: 0 0 40px rgba(0,255,174,0.2);
+  transform: scale(1.05);
+}
+
+.hiw-step-icon {
+  position: absolute;
+  bottom: -8px; right: -8px;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #0b1a24;
+}
+
+.hiw-step h4 { font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+.hiw-step p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+/* ══════════════ DASHBOARD PREVIEW ══════════════ */
+#preview {
+  padding: 100px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.preview-bg-glow {
+  position: absolute;
+  width: 900px; height: 500px;
+  background: radial-gradient(ellipse, rgba(0,255,174,0.04) 0%, transparent 70%);
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.preview-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.preview-header { text-align: center; margin-bottom: 60px; }
+
+.preview-shell {
+  background: var(--bg2);
+  border: 1px solid rgba(0,255,174,0.1);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 80px rgba(0,255,174,0.04);
+  position: relative;
+}
+
+.preview-topbar {
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.preview-dots { display: flex; gap: 6px; }
+.preview-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+.preview-url-bar {
+  flex: 1;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 11px;
+  color: var(--dim);
+  font-family: 'Space Mono', monospace;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.preview-url-bar i { color: var(--accent); font-size: 10px; }
+
+.preview-body {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  min-height: 420px;
+}
+
+.preview-sidebar {
+  background: var(--bg3);
+  border-right: 1px solid rgba(255,255,255,0.05);
+  padding: 20px 0;
+}
+
+.preview-logo-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  margin-bottom: 14px;
+}
+
+.preview-logo-mini .icon {
+  width: 26px; height: 26px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #0b1a24;
+  font-weight: 800;
+}
+
+.preview-logo-mini span { font-size: 13px; font-weight: 700; color: #fff; }
+.preview-logo-mini span b { color: var(--accent); }
+
+.preview-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  font-size: 12px;
+  color: var(--dim);
+  transition: 0.2s;
+}
+
+.preview-nav-item.active {
+  color: var(--accent);
+  background: rgba(0,255,174,0.07);
+  border-left: 2px solid var(--accent);
+}
+
+.preview-nav-item i { width: 14px; text-align: center; font-size: 12px; }
+
+.preview-content {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.preview-cards-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.prev-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.prev-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.prev-card.c1::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.prev-card.c2::before { background: linear-gradient(90deg, var(--accent2), #7b61ff); }
+.prev-card.c3::before { background: linear-gradient(90deg, var(--gold), #ff9d00); }
+.prev-card.c4::before { background: linear-gradient(90deg, var(--danger), #ff9d6b); }
+
+.prev-card .p-lbl { font-size: 9px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.prev-card .p-val { font-size: 15px; font-weight: 700; font-family: 'Space Mono', monospace; color: #fff; }
+.prev-card .p-chg { font-size: 10px; margin-top: 4px; }
+.p-chg.up { color: var(--accent); }
+.p-chg.dn { color: var(--danger); }
+
+.preview-charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.prev-chart-box {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.prev-chart-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prev-chart-title i { color: var(--accent); }
+
+.fake-line { display: block; width: 100%; height: 80px; }
+
+.fake-donut-wrap { display: flex; align-items: center; gap: 16px; }
+
+.fake-donut {
+  width: 70px; height: 70px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) 0% 40%, var(--accent2) 40% 65%, var(--gold) 65% 80%, var(--danger) 80% 100%);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.fake-donut::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: var(--bg3);
+}
+
+.fake-legend { display: flex; flex-direction: column; gap: 6px; }
+.fake-legend-item { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); }
+.fake-legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+/* ══════════════ WHY CHOOSE ══════════════ */
+#why { padding: 100px 0; }
+
+.why-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.why-list {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.why-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 20px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  transition: 0.3s;
+}
+
+.why-item:hover {
+  border-color: rgba(0,255,174,0.15);
+  transform: translateX(6px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.why-item-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.why-item-text h5 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+.why-item-text p { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.6; }
+
+.why-right { position: relative; }
+
+.why-stat-card {
+  background: var(--bg3);
+  border: 1px solid rgba(0,255,174,0.1);
+  border-radius: 24px;
+  padding: 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.4);
+}
+
+.why-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+
+.why-ring-wrap { display: flex; justify-content: center; margin-bottom: 28px; }
+
+.why-ring {
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) 78%, rgba(255,255,255,0.05) 78%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 0 40px rgba(0,255,174,0.12);
+}
+
+.why-ring::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: var(--bg3);
+}
+
+.why-ring-inner { position: relative; z-index: 1; text-align: center; }
+
+.why-ring-val {
+  font-size: 30px;
+  font-weight: 800;
+  font-family: 'Space Mono', monospace;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.why-ring-sub { font-size: 11px; color: var(--dim); margin-top: 4px; }
+
+.why-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.why-mini-stat {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 14px 10px;
+  text-align: center;
+}
+
+.why-mini-stat .mv { font-size: 18px; font-weight: 700; font-family: 'Space Mono', monospace; color: #fff; }
+.why-mini-stat .mv span { color: var(--accent); }
+.why-mini-stat .ml { font-size: 10px; color: var(--dim); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.6px; }
+
+/* ══════════════ TESTIMONIALS ══════════════ */
+#testimonials { padding: 80px 0; overflow: hidden; position: relative; }
+
+.testi-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.testi-header { text-align: center; margin-bottom: 56px; }
+
+.testi-track {
+  display: flex;
+  gap: 24px;
+  animation: marquee 28s linear infinite;
+  width: max-content;
+}
+
+.testi-track:hover { animation-play-state: paused; }
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.testi-card {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 18px;
+  padding: 24px 28px;
+  width: 320px;
+  flex-shrink: 0;
+  transition: 0.3s;
+}
+
+.testi-card:hover { border-color: rgba(0,255,174,0.15); }
+
+.testi-stars { display: flex; gap: 3px; color: var(--gold); font-size: 13px; margin-bottom: 14px; }
+
+.testi-text { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 18px; }
+
+.testi-author { display: flex; align-items: center; gap: 12px; }
+
+.testi-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0b1a24;
+  flex-shrink: 0;
+}
+
+.testi-name { font-size: 13px; font-weight: 600; color: #fff; }
+.testi-role { font-size: 11px; color: var(--dim); }
+
+/* ══════════════ CTA ══════════════ */
+#cta {
+  padding: 100px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0,255,174,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.cta-border-top {
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,255,174,0.3), rgba(0,195,255,0.3), transparent);
+}
+
+.cta-inner {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 32px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.cta-title { font-size: 44px; font-weight: 800; line-height: 1.15; margin-bottom: 20px; }
+.cta-sub { font-size: 16px; color: var(--muted); line-height: 1.7; margin-bottom: 40px; }
+.cta-btns { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.cta-disclaimer { margin-top: 20px; font-size: 12px; color: var(--dim); }
+.cta-disclaimer i { margin-right: 5px; }
+
+/* ══════════════ FOOTER ══════════════ */
+footer {
+  background: var(--bg2);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  padding: 60px 0 28px;
+}
+
+.footer-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 48px;
+}
+
+.footer-brand p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin: 16px 0 20px;
+  max-width: 280px;
+}
+
+.footer-social { display: flex; gap: 10px; }
+
+.social-btn {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+  transition: 0.25s;
+}
+
+.social-btn:hover {
+  background: rgba(0,255,174,0.1);
+  border-color: rgba(0,255,174,0.25);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.footer-col h6 {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--dim);
+  margin-bottom: 18px;
+}
+
+.footer-col ul { list-style: none; padding: 0; }
+.footer-col ul li { margin-bottom: 10px; }
+.footer-col ul li a { font-size: 14px; color: var(--muted); text-decoration: none; transition: 0.2s; }
+.footer-col ul li a:hover { color: var(--accent); }
+
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.05);
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.footer-bottom a { color: var(--accent); text-decoration: none; }
+
+.footer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,255,174,0.06);
+  border: 1px solid rgba(0,255,174,0.15);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 11px;
+  color: var(--accent);
+}
+
+/* ══════════════ SCROLL REVEAL ══════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.7s ease;
+}
+
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══════════════ RESPONSIVE ══════════════ */
+@media (max-width: 1024px) {
+  .hero-headline { font-size: 44px; }
+  .hero-inner { gap: 50px; }
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .preview-body { grid-template-columns: 1fr; }
+  .preview-sidebar { display: none; }
+}
+
+@media (max-width: 768px) {
+  .nav-links, .nav-actions { display: none; }
+  .hamburger { display: block; }
+
+  .hero-inner { grid-template-columns: 1fr; gap: 48px; text-align: center; }
+  .hero-headline { font-size: 38px; }
+  .hero-subtext { margin: 0 auto 36px; }
+  .hero-ctas { justify-content: center; }
+  .hero-stats { justify-content: center; flex-wrap: wrap; gap: 24px; }
+  .hero-visual { display: none; }
+
+  .features-grid { grid-template-columns: 1fr; }
+  .hiw-steps { grid-template-columns: 1fr; gap: 40px; }
+  .hiw-steps::before { display: none; }
+
+  .why-inner { grid-template-columns: 1fr; }
+  .why-right { display: none; }
+
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+
+  .section-title-lg { font-size: 28px; }
+  .cta-title { font-size: 30px; }
+  .preview-cards-row { grid-template-columns: repeat(2, 1fr); }
+  .preview-charts-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .footer-top { grid-template-columns: 1fr; }
+  .hero-headline { font-size: 32px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════ MOBILE NAV ══════════════ -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-close" onclick="toggleMobileNav()"><i class="fa-solid fa-xmark"></i></button>
+  <a href="#hero" onclick="toggleMobileNav()">Home</a>
+  <a href="#features" onclick="toggleMobileNav()">Features</a>
+  <a href="#how-it-works" onclick="toggleMobileNav()">How It Works</a>
+  <a href="#why" onclick="toggleMobileNav()">About</a>
+  <a href="#cta" onclick="toggleMobileNav()">Contact</a>
+  <a href="/register" class="btn-si-primary mt-3" style="font-size:16px;padding:12px 32px;">Get Started</a>
+</div>
+
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav class="si-navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo">
+      <div class="nav-logo-icon">S</div>
+      <span class="nav-logo-text">Smart<span>Invest</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#preview">Preview</a></li>
+      <li><a href="#why">About</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="/login" class="btn-si-ghost"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+      <a href="/register" class="btn-si-primary"><i class="fa-solid fa-rocket"></i> Get Started</a>
+    </div>
+    <button class="hamburger" onclick="toggleMobileNav()"><i class="fa-solid fa-bars"></i></button>
+  </div>
+</nav>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow-1"></div>
+  <div class="hero-glow-2"></div>
+
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <div class="dot"></div>
+        A Personalized Financial Intelligence
+      </div>
+      <h1 class="hero-headline">
+        Smart Financial<br>Planning<br>
+        <span class="gradient-text">Made Simple</span>
+      </h1>
+      <p class="hero-subtext">
+        Get personalized investment recommendations, track your financial goals,
+        and grow your wealth designed for every investor.
+      </p>
+      <div class="hero-ctas">
+        <a href="/register" class="btn-si-primary" style="font-size:15px;padding:13px 30px;">
+          <i class="fa-solid fa-rocket"></i> Start Investing
+        </a>
+        <a href="#preview" class="btn-si-outline" style="font-size:15px;padding:12px 26px;">
+          <i class="fa-solid fa-play"></i> View Dashboard Demo
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="number">5<span>+</span></div>
+          <div class="label">Asset Classes</div>
+        </div>
+        <div class="hero-stat">
+          <div class="number">100<span>%</span></div>
+          <div class="label">Personalised</div>
+        </div>
+        <div class="hero-stat">
+          <div class="number">&#8734;</div>
+          <div class="label">Goal Tracking</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Visual UI mock -->
+    <div class="hero-visual">
+      <div class="hfloat hfloat-1">
+        <div class="hfloat-icon" style="background:rgba(0,255,174,0.12);">
+          <i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i>
+        </div>
+        <div class="hfloat-val" style="color:var(--accent);">78%</div>
+        <div class="hfloat-sub">Health Score</div>
+      </div>
+
+      <div class="hfloat hfloat-2">
+        <div class="hfloat-icon" style="background:rgba(0,195,255,0.1);">
+          <i class="fa-solid fa-arrow-trend-up" style="color:var(--accent2);"></i>
+        </div>
+        <div class="hfloat-val" style="color:var(--accent2);">+14.3%</div>
+        <div class="hfloat-sub">Projected Return</div>
+      </div>
+
+      <div class="hero-card-main">
+        <div class="hc-topbar">
+          <div class="hc-topbar-left">Portfolio <span>Overview</span></div>
+          <div class="hc-pill">LIVE</div>
+        </div>
+
+        <div class="hc-metrics">
+          <div class="hc-metric">
+            <div class="val" style="color:var(--accent);">&#8377;4.2L</div>
+            <div class="lbl">Invested</div>
+          </div>
+          <div class="hc-metric">
+            <div class="val" style="color:var(--accent2);">&#8377;5.8L</div>
+            <div class="lbl">Goal</div>
+          </div>
+          <div class="hc-metric">
+            <div class="val" style="color:var(--gold);">72%</div>
+            <div class="lbl">Progress</div>
+          </div>
+        </div>
+
+        <div class="hc-chart-area">
+          <svg viewBox="0 0 420 90" preserveAspectRatio="none">
+            <path class="chart-path-fill" d="M0 90 L0 60 C50 55 80 40 120 35 S180 20 220 18 S300 22 340 16 S390 10 420 8 L420 90 Z"/>
+            <path class="chart-path-line" d="M0 60 C50 55 80 40 120 35 S180 20 220 18 S300 22 340 16 S390 10 420 8"/>
+          </svg>
+        </div>
+
+        <div class="hc-assets">
+          <div class="hc-asset-row">
+            <div class="hc-asset-dot" style="background:var(--accent);"></div>
+            <div class="hc-asset-name">Mutual Funds</div>
+            <div class="hc-asset-bar-wrap">
+              <div class="hc-asset-bar" style="width:40%;background:var(--accent);animation-delay:0.8s;"></div>
+            </div>
+            <div class="hc-asset-pct">40%</div>
+          </div>
+          <div class="hc-asset-row">
+            <div class="hc-asset-dot" style="background:var(--accent2);"></div>
+            <div class="hc-asset-name">Stock Market</div>
+            <div class="hc-asset-bar-wrap">
+              <div class="hc-asset-bar" style="width:25%;background:var(--accent2);animation-delay:1s;"></div>
+            </div>
+            <div class="hc-asset-pct">25%</div>
+          </div>
+          <div class="hc-asset-row">
+            <div class="hc-asset-dot" style="background:var(--gold);"></div>
+            <div class="hc-asset-name">Gold / Bonds</div>
+            <div class="hc-asset-bar-wrap">
+              <div class="hc-asset-bar" style="width:20%;background:var(--gold);animation-delay:1.2s;"></div>
+            </div>
+            <div class="hc-asset-pct">20%</div>
+          </div>
+          <div class="hc-asset-row">
+            <div class="hc-asset-dot" style="background:var(--danger);"></div>
+            <div class="hc-asset-name">Fixed Deposits</div>
+            <div class="hc-asset-bar-wrap">
+              <div class="hc-asset-bar" style="width:15%;background:var(--danger);animation-delay:1.4s;"></div>
+            </div>
+            <div class="hc-asset-pct">15%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ FEATURES ══════════════ -->
+<section id="features">
+  <div class="features-inner">
+    <div class="features-header reveal">
+      <div class="section-badge"><i class="fa-solid fa-stars"></i> Everything You Need</div>
+      <h2 class="section-title-lg">Built for Smart Investors</h2>
+      <p class="section-sub">A complete financial planning toolkit — from goal tracking to finance portfolio recommendations, all in one platform.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon-wrap" style="background:rgba(0,255,174,0.1);">
+          <i class="fa-solid fa-bullseye" style="color:var(--accent);"></i>
+        </div>
+        <h4>Goal-Based Financial Planning</h4>
+        <p>Set specific financial goals — home, house, retirement — and get a precise SIP-based roadmap to achieve them within your timeline.</p>
+        <span class="feature-tag">SIP Tracker</span>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon-wrap" style="background:rgba(0,195,255,0.1);">
+          <i class="fa-solid fa-chart-line" style="color:var(--accent2);"></i>
+        </div>
+        <h4>Growth Projection Charts</h4>
+        <p>Visualize your wealth trajectory with interactive charts that project investment growth year-by-year against your target line.</p>
+        <span class="feature-tag">Chart.js Powered</span>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-icon-wrap" style="background:rgba(255,215,0,0.1);">
+          <i class="fa-solid fa-chart-pie" style="color:var(--gold);"></i>
+        </div>
+        <h4>Portfolio Allocation Insights</h4>
+        <p>See how your capital is distributed across asset classes with dynamic pie charts and real-time percentage breakdowns.</p>
+        <span class="feature-tag">Dynamic Donut Chart</span>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon-wrap" style="background:rgba(0,255,174,0.08);">
+          <i class="fa-solid fa-heart-pulse" style="color:var(--accent);"></i>
+        </div>
+        <h4>Financial Health Score</h4>
+        <p>Get a personalized score based on savings rate, expense ratio, and risk alignment — with actionable steps to improve it.</p>
+        <span class="feature-tag">0–100 Score</span>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon-wrap" style="background:rgba(255,107,107,0.1);">
+          <i class="fa-solid fa-brain" style="color:var(--danger);"></i>
+        </div>
+        <h4>Smart Investment Suggestions</h4>
+        <p>Our AI scoring engine analyzes your age, income, risk appetite, and duration to rank and recommend the top 3 best-fit asset classes.</p>
+        <span class="feature-tag">AI Scoring Engine</span>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-icon-wrap" style="background:rgba(0,195,255,0.08);">
+          <i class="fa-solid fa-user-tie" style="color:var(--accent2);"></i>
+        </div>
+        <h4>Advisor Booking System</h4>
+        <p>Schedule a 1-on-1 session with a financial advisor directly through the platform. Get expert guidance alongside AI insights.</p>
+        <span class="feature-tag">Book a Session</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ HOW IT WORKS ══════════════ -->
+<section id="how-it-works">
+  <div class="hiw-inner">
+    <div class="hiw-header reveal">
+      <div class="section-badge"><i class="fa-solid fa-route"></i> Simple Process</div>
+      <h2 class="section-title-lg">Three Steps to Financial Clarity</h2>
+      <p class="section-sub" style="margin:0 auto;">No jargon, no complexity. Just clear steps to better investment decisions.</p>
+    </div>
+
+    <div class="hiw-steps">
+      <div class="hiw-step reveal reveal-delay-1">
+        <div class="hiw-step-num">
+          01
+          <div class="hiw-step-icon"><i class="fa-solid fa-user"></i></div>
+        </div>
+        <h4>Enter Your Financial Details</h4>
+        <p>Tell us your age, monthly income, expenses, risk tolerance, and investment horizon. It takes under 2 minutes.</p>
+      </div>
+
+      <div class="hiw-step reveal reveal-delay-2">
+        <div class="hiw-step-num">
+          02
+          <div class="hiw-step-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+        </div>
+        <h4>Get Personalized Recommendations</h4>
+        <p>Our scoring algorithm evaluates FDs, Mutual Funds, Stocks, Bonds, and Gold — then ranks the top 3 picks for your profile.</p>
+      </div>
+
+      <div class="hiw-step reveal reveal-delay-3">
+        <div class="hiw-step-num">
+          03
+          <div class="hiw-step-icon"><i class="fa-solid fa-check"></i></div>
+        </div>
+        <h4>Track Growth &amp; Achieve Goals</h4>
+        <p>Monitor investment growth over time, track goal milestones, and recalibrate your plan anytime with live analytics.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ DASHBOARD PREVIEW ══════════════ -->
+<section id="preview">
+  <div class="preview-bg-glow"></div>
+  <div class="preview-inner">
+    <div class="preview-header reveal">
+      <div class="section-badge"><i class="fa-solid fa-display"></i> Product Preview</div>
+      <h2 class="section-title-lg">A Dashboard Built for Clarity</h2>
+      <p class="section-sub" style="margin:0 auto;">Everything in one view — from health score to portfolio allocation to goal progress.</p>
+    </div>
+
+    <div class="preview-shell reveal">
+      <div class="preview-topbar">
+        <div class="preview-dots">
+          <div class="preview-dot" style="background:#ff5f57;"></div>
+          <div class="preview-dot" style="background:#ffbd2e;"></div>
+          <div class="preview-dot" style="background:#28c840;"></div>
+        </div>
+        <div class="preview-url-bar">
+          <i class="fa-solid fa-lock"></i>
+          smartinvest.app/dashboard
+        </div>
+      </div>
+
+      <div class="preview-body">
+        <div class="preview-sidebar">
+          <div class="preview-logo-mini">
+            <div class="icon">S</div>
+            <span>Smart<b>Invest</b></span>
+          </div>
+          <div class="preview-nav-item active"><i class="fa-solid fa-grid-2"></i> Dashboard</div>
+          <div class="preview-nav-item"><i class="fa-solid fa-chart-pie"></i> Portfolio</div>
+          <div class="preview-nav-item"><i class="fa-solid fa-bullseye"></i> Goals</div>
+          <div class="preview-nav-item"><i class="fa-solid fa-brain"></i> AI Advisor</div>
+          <div class="preview-nav-item"><i class="fa-solid fa-calculator"></i> Calculators</div>
+          <div class="preview-nav-item"><i class="fa-solid fa-user-tie"></i> Advisors</div>
+          <div class="preview-nav-item"><i class="fa-solid fa-book-open"></i> Learn</div>
+        </div>
+
+        <div class="preview-content">
+          <div class="preview-cards-row">
+            <div class="prev-card c1">
+              <div class="p-lbl">Health Score</div>
+              <div class="p-val" style="color:var(--accent);">78%</div>
+              <div class="p-chg up"><i class="fa-solid fa-arrow-up"></i> Good</div>
+            </div>
+            <div class="prev-card c2">
+              <div class="p-lbl">Monthly SIP</div>
+              <div class="p-val">&#8377;8,500</div>
+              <div class="p-chg up"><i class="fa-solid fa-check"></i> Active</div>
+            </div>
+            <div class="prev-card c3">
+              <div class="p-lbl">Goal Target</div>
+              <div class="p-val" style="color:var(--gold);">&#8377;5.8L</div>
+              <div class="p-chg" style="color:var(--muted);">5 Years</div>
+            </div>
+            <div class="prev-card c4">
+              <div class="p-lbl">Risk Level</div>
+              <div class="p-val" style="color:var(--danger);">Medium</div>
+              <div class="p-chg dn"><i class="fa-solid fa-shield-halved"></i> Balanced</div>
+            </div>
+          </div>
+
+          <div class="preview-charts-row">
+            <div class="prev-chart-box">
+              <div class="prev-chart-title">
+                <i class="fa-solid fa-chart-line"></i> Wealth Growth Projection
+              </div>
+              <svg class="fake-line" viewBox="0 0 300 80" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#00ffae" stop-opacity="0.2"/>
+                    <stop offset="100%" stop-color="#00ffae" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path fill="url(#lineGrad)" d="M0 80 L0 65 C30 60 60 50 90 42 S150 28 180 22 S240 16 270 12 L300 8 L300 80 Z"/>
+                <path fill="none" stroke="#00ffae" stroke-width="2" d="M0 65 C30 60 60 50 90 42 S150 28 180 22 S240 16 270 12 L300 8"/>
+                <path fill="none" stroke="#ff6b6b" stroke-width="1.5" stroke-dasharray="4 4" d="M0 50 L300 10"/>
+                <circle cx="90" cy="42" r="3" fill="#00ffae"/>
+                <circle cx="180" cy="22" r="3" fill="#00ffae"/>
+                <circle cx="300" cy="8" r="3" fill="#00ffae"/>
+              </svg>
+            </div>
+
+            <div class="prev-chart-box">
+              <div class="prev-chart-title">
+                <i class="fa-solid fa-chart-pie"></i> Portfolio Allocation
+              </div>
+              <div class="fake-donut-wrap">
+                <div class="fake-donut"></div>
+                <div class="fake-legend">
+                  <div class="fake-legend-item"><div class="fake-legend-dot" style="background:var(--accent);"></div> Mutual Funds 40%</div>
+                  <div class="fake-legend-item"><div class="fake-legend-dot" style="background:var(--accent2);"></div> Stocks 25%</div>
+                  <div class="fake-legend-item"><div class="fake-legend-dot" style="background:var(--gold);"></div> Gold 15%</div>
+                  <div class="fake-legend-item"><div class="fake-legend-dot" style="background:var(--danger);"></div> FD/Bonds 20%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ WHY CHOOSE ══════════════ -->
+<section id="why">
+  <div class="why-inner">
+    <div class="why-left">
+      <div class="section-badge reveal"><i class="fa-solid fa-medal"></i> Why SmartInvest</div>
+      <h2 class="section-title-lg reveal">Built Different,<br>Built for You</h2>
+      <p class="section-sub reveal">We don't just give you information — we give you a personalized financial intelligence system tailored to your unique profile.</p>
+
+      <div class="why-list">
+        <div class="why-item reveal reveal-delay-1">
+          <div class="why-item-icon" style="background:rgba(0,255,174,0.1);">
+            <i class="fa-solid fa-wand-sparkles" style="color:var(--accent);"></i>
+          </div>
+          <div class="why-item-text">
+            <h5>Simple, Intuitive UI</h5>
+            <p>A clean, modern interface designed so even first-time investors can navigate confidently — no finance degree required.</p>
+          </div>
+        </div>
+
+        <div class="why-item reveal reveal-delay-2">
+          <div class="why-item-icon" style="background:rgba(0,195,255,0.1);">
+            <i class="fa-solid fa-database" style="color:var(--accent2);"></i>
+          </div>
+          <div class="why-item-text">
+            <h5>Data-Driven Insights</h5>
+            <p>Every recommendation is backed by a scoring algorithm that weighs your financial data — not guesswork or generic advice.</p>
+          </div>
+        </div>
+
+        <div class="why-item reveal reveal-delay-3">
+          <div class="why-item-icon" style="background:rgba(255,215,0,0.1);">
+            <i class="fa-solid fa-seedling" style="color:var(--gold);"></i>
+          </div>
+          <div class="why-item-text">
+            <h5>Beginner-Friendly</h5>
+            <p>From risk explanations to demo asset examples and learning blogs — SmartInvest grows with you at every stage of your journey.</p>
+          </div>
+        </div>
+
+        <div class="why-item reveal reveal-delay-4">
+          <div class="why-item-icon" style="background:rgba(255,107,107,0.1);">
+            <i class="fa-solid fa-flag-checkered" style="color:var(--danger);"></i>
+          </div>
+          <div class="why-item-text">
+            <h5>Goal-Focused Investing</h5>
+            <p>Every feature connects back to your goals — because investing without a clear target is just speculation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="why-right reveal">
+      <div class="why-stat-card">
+        <div class="why-ring-wrap">
+          <div class="why-ring">
+            <div class="why-ring-inner">
+              <div class="why-ring-val">78</div>
+              <div class="why-ring-sub">Avg. Score</div>
+            </div>
+          </div>
+        </div>
+        <h4 style="font-size:16px;color:#fff;margin-bottom:8px;">Average Financial Health</h4>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:24px;">SmartInvest users average a <span style="color:var(--accent);font-weight:600;">Good</span> financial health score after completing their profile and following AI recommendations.</p>
+        <div class="why-mini-stats">
+          <div class="why-mini-stat">
+            <div class="mv">5<span>+</span></div>
+            <div class="ml">Asset Types</div>
+          </div>
+          <div class="why-mini-stat">
+            <div class="mv">3<span>&#215;</span></div>
+            <div class="ml">Calculators</div>
+          </div>
+          <div class="why-mini-stat">
+            <div class="mv">&#8734;</div>
+            <div class="ml">Goal Plans</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ TESTIMONIALS ══════════════ -->
+<section id="testimonials">
+  <div class="testi-inner">
+    <div class="testi-header reveal">
+      <div class="section-badge"><i class="fa-solid fa-quote-right"></i> User Stories</div>
+      <h2 class="section-title-lg">What Our Users Say</h2>
+    </div>
+  </div>
+
+  <div style="overflow:hidden;padding:10px 0 20px;">
+    <div class="testi-track">
+      <div class="testi-card">
+        <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p class="testi-text">"Finally a platform that explains investment choices in plain language. The application suggestion picked Mutual Funds for me and I understand exactly why."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#00ffae,#00c3ff);">R</div>
+          <div><div class="testi-name">Rahul Sharma</div><div class="testi-role">Software Engineer, Pune</div></div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p class="testi-text">"The goal tracker with SIP calculator is exactly what I needed for my house down payment goal. Seeing the growth chart motivates me to invest consistently."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#ffd700,#ff9d00);">P</div>
+          <div><div class="testi-name">Priya Desai</div><div class="testi-role">MBA Student, Mumbai</div></div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i></div>
+        <p class="testi-text">"As a beginner I was scared of stocks. SmartInvest's risk-vs-return charts made the comparison so clear. Booked an advisor session too — very helpful."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#ff6b6b,#ff9d6b);">A</div>
+          <div><div class="testi-name">Amit Kulkarni</div><div class="testi-role">CA Aspirant, Nashik</div></div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p class="testi-text">"The financial health score is brilliant. Getting a concrete number made me realize I was over-spending and under-saving. Changed my habits immediately."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#7b61ff,#00c3ff);">S</div>
+          <div><div class="testi-name">Sneha Patil</div><div class="testi-role">Teacher, Kolhapur</div></div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p class="testi-text">"Dark mode, clean cards, smooth charts — the UI rivals commercial fintech apps. The investment blog section taught me more than any YouTube video."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#00ffae,#ffd700);">V</div>
+          <div><div class="testi-name">Vijay Nair</div><div class="testi-role">Freelance Developer</div></div>
+        </div>
+      </div>
+
+      <!-- duplicate for infinite loop -->
+      <div class="testi-card">
+        <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p class="testi-text">"Finally a platform that explains investment choices in plain language. The AI suggestion picked Mutual Funds for me and I understand exactly why."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#00ffae,#00c3ff);">R</div>
+          <div><div class="testi-name">Rahul Sharma</div><div class="testi-role">Software Engineer, Pune</div></div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p class="testi-text">"The goal tracker with SIP calculator is exactly what I needed for my house down payment goal. Seeing the growth chart motivates me to invest consistently."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#ffd700,#ff9d00);">P</div>
+          <div><div class="testi-name">Priya Desai</div><div class="testi-role">MBA Student, Mumbai</div></div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i></div>
+        <p class="testi-text">"As a beginner I was scared of stocks. SmartInvest's risk-vs-return charts made the comparison so clear. Booked an advisor session too — very helpful."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#ff6b6b,#ff9d6b);">A</div>
+          <div><div class="testi-name">Amit Kulkarni</div><div class="testi-role">CA Aspirant, Nashik</div></div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p class="testi-text">"The financial health score is brilliant. Getting a concrete number made me realize I was over-spending and under-saving. Changed my habits immediately."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#7b61ff,#00c3ff);">S</div>
+          <div><div class="testi-name">Sneha Patil</div><div class="testi-role">Teacher, Kolhapur</div></div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p class="testi-text">"Dark mode, clean cards, smooth charts — the UI rivals commercial fintech apps. The investment blog section taught me more than any YouTube video."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#00ffae,#ffd700);">V</div>
+          <div><div class="testi-name">Vijay Nair</div><div class="testi-role">Freelance Developer</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ CTA ══════════════ -->
+<section id="cta">
+  <div class="cta-glow"></div>
+  <div class="cta-border-top"></div>
+  <div class="cta-inner">
+    <div class="section-badge reveal" style="justify-content:center;"><i class="fa-solid fa-rocket"></i> Get Started Today</div>
+    <h2 class="cta-title reveal">
+      Start Your Financial<br>
+      <span style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Journey Today</span>
+    </h2>
+    <p class="cta-sub reveal">
+      Join investors who are planning smarter, investing better, and achieving their financial goals with SmartInvest.
+    </p>
+    <div class="cta-btns reveal">
+      <a href="/register" class="btn-si-primary" style="font-size:16px;padding:14px 36px;">
+        <i class="fa-solid fa-rocket"></i> Create Free Account
+      </a>
+      <a href="/login" class="btn-si-outline" style="font-size:16px;padding:13px 32px;">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+      </a>
+    </div>
+    <div class="cta-disclaimer reveal">
+      <i class="fa-solid fa-shield-check"></i>
+      No charges. Academic project. Your data stays private.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#hero" class="nav-logo">
+          <div class="nav-logo-icon">S</div>
+          <span class="nav-logo-text">Smart<span>Invest</span></span>
+        </a>
+        <p>A financial planning web application developed as an MCA academic project at ZIBACAR, Pune. Built to make smart investing accessible to all.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn"><i class="fa-brands fa-github"></i></a>
+          <a href="#" class="social-btn"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="#" class="social-btn"><i class="fa-brands fa-twitter"></i></a>
+          <a href="#" class="social-btn"><i class="fa-regular fa-envelope"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h6>Product</h6>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#preview">Dashboard Preview</a></li>
+          <li><a href="/register">Get Started</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h6>Tools</h6>
+        <ul>
+          <li><a href="/login">SIP Calculator</a></li>
+          <li><a href="/login">FD Calculator</a></li>
+          <li><a href="/login">Compound Interest</a></li>
+          <li><a href="/login">Goal Tracker</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h6>Contact</h6>
+        <ul>
+          <li><a href="#">ZIBACAR, Narhe, Pune</a></li>
+          <li><a href="#">MCA Sem II — 2025-26</a></li>
+          <li><a href="#">Harshal Bachhav</a></li>
+          <li><a href="#">Akshay Dere</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&#169; 2025–2026 SmartInvest &middot; ZIBACAR, Pune &middot; Academic Project</span>
+      <div class="footer-badge">
+        <i class="fa-solid fa-graduation-cap"></i>
+        MCA Sem II — SPPU
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════ SCRIPTS ══════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+/* ── Navbar scroll ── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+/* ── Mobile nav ── */
+function toggleMobileNav() {
+  const nav = document.getElementById('mobileNav');
+  nav.classList.toggle('open');
+  document.body.style.overflow = nav.classList.contains('open') ? 'hidden' : '';
+}
+
+/* ── Scroll reveal ── */
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+/* ── Smooth scroll with navbar offset ── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    const href = this.getAttribute('href');
+    if (href === '#') return;
+    const target = document.querySelector(href);
+    if (target) {
+      e.preventDefault();
+      const top = target.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  });
+});
+
+/* ── Subtle parallax on hero glows ── */
+document.addEventListener('mousemove', (e) => {
+  const glow1 = document.querySelector('.hero-glow-1');
+  const glow2 = document.querySelector('.hero-glow-2');
+  if (!glow1 || !glow2) return;
+  const x = e.clientX / window.innerWidth;
+  const y = e.clientY / window.innerHeight;
+  glow1.style.transform = `translate(${x * 30 - 15}px, ${y * 30 - 15}px)`;
+  glow2.style.transform = `translate(${-x * 20 + 10}px, ${-y * 20 + 10}px)`;
+});
+
+</script>
+</body>
+</html>

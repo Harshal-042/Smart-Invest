@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+:root {
+  --bg:     #0b1a24;
+  --bg2:    #0d1f2b;
+  --bg3:    #0f2435;
+  --accent: #00ffae;
+  --a2:     #00c3ff;
+  --text:   #e2e8f0;
+  --muted:  #7a9bb0;
+  --dim:    #4a6070;
+  --gold:   #ffd700;
+  --red:    #ff6b6b;
+}
+
+.advisors-page {
+  min-height: 100vh;
+  padding: 52px 24px 80px;
+  font-family: 'Poppins', sans-serif;
+  color: var(--text);
+  position: relative;
+}
+
+/* animated grid bg */
+.adv-grid-bg {
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,174,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,174,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gmv 22s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+@keyframes gmv { to { background-position: 60px 60px; } }
+
+.adv-glow1 {
+  position: fixed; width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,255,174,0.05) 0%, transparent 70%);
+  top: -200px; right: -200px;
+  pointer-events: none; z-index: 0;
+  animation: gbl 12s ease-in-out infinite;
+}
+.adv-glow2 {
+  position: fixed; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,195,255,0.04) 0%, transparent 70%);
+  bottom: -150px; left: -150px;
+  pointer-events: none; z-index: 0;
+  animation: gbl 14s ease-in-out infinite reverse;
+}
+@keyframes gbl {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.07) translateY(20px); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.adv-inner {
+  position: relative; z-index: 1;
+  max-width: 1100px; margin: 0 auto;
+}
+
+/* ── page header ── */
+.adv-page-header {
+  text-align: center; margin-bottom: 52px;
+  animation: fadeUp .6s ease both;
+}
+
+.adv-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,255,174,0.08);
+  border: 1px solid rgba(0,255,174,0.22);
+  color: var(--accent);
+  font-size: 11px; font-weight: 600;
+  padding: 6px 16px; border-radius: 30px;
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 18px;
+}
+
+.pulse-dot {
+  width: 6px; height: 6px;
+  background: var(--accent); border-radius: 50%;
+  animation: pd 2s ease infinite;
+}
+@keyframes pd {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%     { opacity:0.4; transform:scale(1.6); }
+}
+
+.adv-page-header h1 {
+  font-size: 36px; font-weight: 800; color: #fff;
+  margin-bottom: 12px; line-height: 1.2;
+}
+
+.adv-page-header h1 span {
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.adv-page-header p {
+  font-size: 15px; color: var(--muted);
+  max-width: 480px; margin: 0 auto;
+}
+
+/* ── advisors grid ── */
+.advisors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+/* ── advisor card ── */
+.advisor-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 20px;
+  padding: 32px 24px 24px;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+  transition: all .35s;
+  position: relative; overflow: hidden;
+  animation: fadeUp .6s ease both;
+}
+
+.advisor-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--a2));
+  opacity: 0; transition: opacity .3s;
+}
+
+.advisor-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0,255,174,0.18);
+  box-shadow: 0 20px 50px rgba(0,0,0,.4);
+}
+
+.advisor-card:hover::before { opacity: 1; }
+
+.advisor-card:nth-child(1) { animation-delay: .05s; }
+.advisor-card:nth-child(2) { animation-delay: .12s; }
+.advisor-card:nth-child(3) { animation-delay: .19s; }
+.advisor-card:nth-child(4) { animation-delay: .26s; }
+
+/* avatar */
+.advisor-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 800; color: #0b1a24;
+  margin-bottom: 18px; flex-shrink: 0;
+  position: relative;
+}
+
+.advisor-avatar-ring {
+  position: absolute; inset: -3px; border-radius: 50%;
+  border: 2px solid rgba(0,255,174,0.25);
+}
+
+/* name */
+.advisor-name {
+  font-size: 17px; font-weight: 700; color: #fff;
+  margin-bottom: 6px;
+}
+
+/* experience pill */
+.advisor-exp {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(0,195,255,0.08);
+  border: 1px solid rgba(0,195,255,0.18);
+  color: var(--a2);
+  font-size: 11.5px; font-weight: 600;
+  padding: 4px 12px; border-radius: 20px;
+  margin-bottom: 12px;
+}
+.advisor-exp i { font-size: 10px; }
+
+/* specialization */
+.advisor-spec {
+  font-size: 12.5px; color: var(--muted);
+  margin-bottom: 20px; line-height: 1.5;
+  display: flex; align-items: flex-start; gap: 6px;
+  justify-content: center;
+}
+.advisor-spec i { color: var(--dim); font-size: 11px; margin-top: 2px; flex-shrink: 0; }
+
+/* rating */
+.advisor-rating {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 22px;
+}
+
+.stars { display: flex; gap: 2px; }
+
+.star-filled { color: var(--gold); font-size: 13px; }
+.star-empty  { color: var(--dim);  font-size: 13px; }
+
+.rating-score {
+  font-size: 13px; font-weight: 700;
+  color: #fff;
+  font-family: 'Space Mono', monospace;
+}
+
+/* divider */
+.advisor-divider {
+  width: 100%; height: 1px;
+  background: rgba(255,255,255,0.06);
+  margin-bottom: 20px;
+}
+
+/* book button */
+.btn-si-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  color: #0b1a24; border: none;
+  padding: 11px 20px; border-radius: 11px;
+  font-size: 13.5px; font-weight: 700;
+  font-family: 'Poppins', sans-serif;
+  text-decoration: none; cursor: pointer;
+  transition: all .3s;
+}
+.btn-si-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,255,174,0.3);
+  color: #0b1a24;
+}
+
+/* ── stats banner ── */
+.adv-stats-banner {
+  display: flex; justify-content: center; gap: 48px;
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 16px; padding: 24px 32px;
+  margin-bottom: 48px;
+  animation: fadeUp .6s ease both .05s;
+  flex-wrap: wrap;
+}
+
+.adv-stat { text-align: center; }
+
+.adv-stat-value {
+  font-size: 24px; font-weight: 800;
+  color: #fff; font-family: 'Space Mono', monospace;
+  line-height: 1;
+}
+.adv-stat-value span { color: var(--accent); }
+
+.adv-stat-label {
+  font-size: 11px; color: var(--dim);
+  text-transform: uppercase; letter-spacing: .8px;
+  margin-top: 5px;
+}
+
+/* ── responsive ── */
+@media (max-width: 680px) {
+  .adv-page-header h1 { font-size: 26px; }
+  .advisors-grid { grid-template-columns: 1fr; }
+  .adv-stats-banner { gap: 28px; }
+}
+</style>
+
+<div class="advisors-page">
+  <div class="adv-grid-bg"></div>
+  <div class="adv-glow1"></div>
+  <div class="adv-glow2"></div>
+
+  <div class="adv-inner">
+
+    <!-- Page Header -->
+    <div class="adv-page-header">
+      <div class="adv-eyebrow"><div class="pulse-dot"></div> Expert Guidance</div>
+      <h1>Meet Our <span>Investment Advisors</span></h1>
+      <p>Book a one-on-one consultation with certified advisors tailored to your financial goals.</p>
+    </div>
+
+    <!-- Stats Banner -->
+    <div class="adv-stats-banner">
+      <div class="adv-stat">
+        <div class="adv-stat-value">4<span>+</span></div>
+        <div class="adv-stat-label">Expert Advisors</div>
+      </div>
+      <div class="adv-stat">
+        <div class="adv-stat-value">500<span>+</span></div>
+        <div class="adv-stat-label">Sessions Completed</div>
+      </div>
+      <div class="adv-stat">
+        <div class="adv-stat-value">4.6<span>★</span></div>
+        <div class="adv-stat-label">Average Rating</div>
+      </div>
+      <div class="adv-stat">
+        <div class="adv-stat-value">100<span>%</span></div>
+        <div class="adv-stat-label">Certified Experts</div>
+      </div>
+    </div>
+
+    <!-- Advisors Grid -->
+    <div class="advisors-grid">
+
+      <!-- Advisor 1 -->
+      <div class="advisor-card">
+        <div class="advisor-avatar">
+          R
+          <div class="advisor-avatar-ring"></div>
+        </div>
+        <div class="advisor-name">Rahul Mehta</div>
+        <div class="advisor-exp">
+          <i class="fa-solid fa-briefcase"></i> 8 Years Experience
+        </div>
+        <div class="advisor-spec">
+          <i class="fa-solid fa-chart-pie"></i> Mutual Funds
+        </div>
+        <div class="advisor-rating">
+          <div class="stars">
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-regular fa-star star-empty"></i>
+          </div>
+          <span class="rating-score">4.5</span>
+        </div>
+        <div class="advisor-divider"></div>
+        <a href="/book_advisor/Rahul Mehta/Mutual Funds" class="btn-si-primary">
+          <i class="fa-solid fa-calendar-check"></i> Book Consultation
+        </a>
+      </div>
+
+      <!-- Advisor 2 -->
+      <div class="advisor-card">
+        <div class="advisor-avatar" style="background:linear-gradient(135deg,#00c3ff,#7b61ff);">
+          P
+          <div class="advisor-avatar-ring" style="border-color:rgba(0,195,255,0.25);"></div>
+        </div>
+        <div class="advisor-name">Priya Sharma</div>
+        <div class="advisor-exp">
+          <i class="fa-solid fa-briefcase"></i> 6 Years Experience
+        </div>
+        <div class="advisor-spec">
+          <i class="fa-solid fa-piggy-bank"></i> Retirement Planning
+        </div>
+        <div class="advisor-rating">
+          <div class="stars">
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+          </div>
+          <span class="rating-score">4.8</span>
+        </div>
+        <div class="advisor-divider"></div>
+        <a href="/book_advisor/Priya Sharma/Retirement Planning" class="btn-si-primary">
+          <i class="fa-solid fa-calendar-check"></i> Book Consultation
+        </a>
+      </div>
+
+      <!-- Advisor 3 -->
+      <div class="advisor-card">
+        <div class="advisor-avatar" style="background:linear-gradient(135deg,#ffd700,#ff9800);">
+          S
+          <div class="advisor-avatar-ring" style="border-color:rgba(255,215,0,0.25);"></div>
+        </div>
+        <div class="advisor-name">Sidhart Bhanushali</div>
+        <div class="advisor-exp">
+          <i class="fa-solid fa-briefcase"></i> 8 Years Experience
+        </div>
+        <div class="advisor-spec">
+          <i class="fa-solid fa-chart-line"></i> Stock Market &amp; Mutual Fund Planning
+        </div>
+        <div class="advisor-rating">
+          <div class="stars">
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+          </div>
+          <span class="rating-score">4.8</span>
+        </div>
+        <div class="advisor-divider"></div>
+        <a href="/book_advisor/Sidhart Bhanushali/Stock Market and Mutual Fund Planning" class="btn-si-primary">
+          <i class="fa-solid fa-calendar-check"></i> Book Consultation
+        </a>
+      </div>
+
+      <!-- Advisor 4 -->
+      <div class="advisor-card">
+        <div class="advisor-avatar" style="background:linear-gradient(135deg,#ff6b6b,#ff9800);">
+          A
+          <div class="advisor-avatar-ring" style="border-color:rgba(255,107,107,0.25);"></div>
+        </div>
+        <div class="advisor-name">Angel Kamra</div>
+        <div class="advisor-exp">
+          <i class="fa-solid fa-briefcase"></i> 4 Years Experience
+        </div>
+        <div class="advisor-spec">
+          <i class="fa-solid fa-building-columns"></i> Banking &amp; ETF Planning
+        </div>
+        <div class="advisor-rating">
+          <div class="stars">
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-solid fa-star star-filled"></i>
+            <i class="fa-regular fa-star star-empty"></i>
+          </div>
+          <span class="rating-score">4.5</span>
+        </div>
+        <div class="advisor-divider"></div>
+        <a href="/book_advisor/Angel Kamra/Banking and ETF Planning" class="btn-si-primary">
+          <i class="fa-solid fa-calendar-check"></i> Book Consultation
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+var cards = document.querySelectorAll(".advisor-card");
+var io = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) {
+    if (e.isIntersecting) {
+      e.target.style.opacity = "1";
+      e.target.style.transform = "translateY(0)";
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+cards.forEach(function(el) {
+  el.style.opacity = "0";
+  el.style.transform = "translateY(24px)";
+  el.style.transition = "opacity .6s ease, transform .6s ease";
+  io.observe(el);
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,587 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+  --bg:     #0b1a24;
+  --bg2:    #0d1f2b;
+  --bg3:    #0f2435;
+  --accent: #00ffae;
+  --a2:     #00c3ff;
+  --text:   #e2e8f0;
+  --muted:  #7a9bb0;
+  --dim:    #4a6070;
+  --gold:   #ffd700;
+  --red:    #ff6b6b;
+}
+
+.gr-page {
+  min-height: 100vh;
+  padding: 52px 24px 80px;
+  font-family: 'Poppins', sans-serif;
+  color: var(--text);
+  position: relative;
+}
+
+/* grid + glow */
+.gr-grid {
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,174,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,174,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gmv 22s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+@keyframes gmv { to { background-position: 60px 60px; } }
+
+.gr-glow1 {
+  position: fixed; width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,255,174,0.06) 0%, transparent 70%);
+  top: -200px; right: -200px;
+  pointer-events: none; z-index: 0;
+  animation: gb1 10s ease-in-out infinite;
+}
+.gr-glow2 {
+  position: fixed; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,195,255,0.05) 0%, transparent 70%);
+  bottom: -150px; left: -150px;
+  pointer-events: none; z-index: 0;
+  animation: gb1 13s ease-in-out infinite reverse;
+}
+@keyframes gb1 {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.08) translateY(24px); }
+}
+
+.gr-inner {
+  position: relative; z-index: 1;
+  max-width: 1100px; margin: 0 auto;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── header ── */
+.gr-header {
+  text-align: center; margin-bottom: 52px;
+  animation: fadeUp .6s ease both;
+}
+
+.gr-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,255,174,0.08); border: 1px solid rgba(0,255,174,0.22);
+  color: var(--accent); font-size: 11px; font-weight: 600;
+  padding: 6px 16px; border-radius: 30px;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;
+}
+
+.gr-header h1 {
+  font-size: 30px; font-weight: 800; color: #fff;
+  margin-bottom: 8px; line-height: 1.2;
+}
+
+.gr-header h1 span {
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gr-header p { font-size: 14px; color: var(--muted); }
+
+/* ── top section: ring + stats ── */
+.gr-top {
+  display: grid; grid-template-columns: 320px 1fr;
+  gap: 24px; margin-bottom: 24px;
+  animation: fadeUp .6s ease both .1s;
+}
+
+/* ─ ring card ─ */
+.ring-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 22px; padding: 36px 28px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; position: relative; overflow: hidden;
+}
+
+.ring-card::before {
+  content: ''; position: absolute; top:0; left:0; right:0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--a2));
+}
+
+.ring-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--dim); margin-bottom: 20px;
+}
+
+/* ring */
+.progress-ring-wrap { position: relative; margin-bottom: 20px; }
+
+.progress-ring {
+  width: 180px; height: 180px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: conic-gradient(var(--accent) 0deg, rgba(255,255,255,0.06) 0deg);
+  position: relative;
+  box-shadow: 0 0 40px rgba(0,255,174,0.1);
+  transition: background .05s;
+}
+
+.progress-ring::after {
+  content: ''; position: absolute; inset: 18px;
+  border-radius: 50%; background: var(--bg3);
+}
+
+.ring-inner {
+  position: relative; z-index: 1; text-align: center;
+}
+
+.ring-pct {
+  font-size: 32px; font-weight: 800;
+  font-family: 'Space Mono', monospace; color: var(--accent);
+  line-height: 1;
+}
+
+.ring-sub { font-size: 11px; color: var(--dim); margin-top: 4px; }
+
+/* status pill */
+.status-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 18px; border-radius: 30px;
+  font-size: 13px; font-weight: 600;
+}
+
+.status-pill.on-track {
+  background: rgba(0,255,174,0.1); border: 1px solid rgba(0,255,174,0.25);
+  color: var(--accent);
+}
+
+.status-pill.needs-work {
+  background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.25);
+  color: var(--red);
+}
+
+/* ─ stats card ─ */
+.stats-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 22px; padding: 32px;
+  position: relative; overflow: hidden;
+}
+
+.stats-card::before {
+  content: ''; position: absolute; top:0; left:0; right:0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--a2), var(--accent));
+}
+
+.stats-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-bottom: 24px;
+}
+
+.stat-box {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 14px; padding: 18px 16px;
+  transition: border-color .3s;
+}
+
+.stat-box:hover { border-color: rgba(0,255,174,0.15); }
+
+.stat-box .sb-label {
+  font-size: 11px; font-weight: 600; color: var(--dim);
+  text-transform: uppercase; letter-spacing: .9px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 7px;
+}
+
+.stat-box .sb-label i { font-size: 12px; }
+
+.stat-box .sb-value {
+  font-size: 22px; font-weight: 800;
+  font-family: 'Space Mono', monospace; color: #fff;
+}
+
+.stat-box .sb-value.green { color: var(--accent); }
+.stat-box .sb-value.red   { color: var(--red); }
+.stat-box .sb-value.blue  { color: var(--a2); }
+
+/* glow divider */
+.glow-div {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,255,174,0.2), transparent);
+  margin: 20px 0;
+}
+
+/* result banner */
+.result-banner {
+  border-radius: 14px; padding: 16px 20px;
+  display: flex; align-items: center; gap: 14px;
+}
+
+.result-banner.surplus {
+  background: rgba(0,255,174,0.06);
+  border: 1px solid rgba(0,255,174,0.15);
+}
+
+.result-banner.shortfall {
+  background: rgba(255,107,107,0.06);
+  border: 1px solid rgba(255,107,107,0.15);
+}
+
+.rb-icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+
+.rb-text .rb-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.rb-text .rb-sub   { font-size: 13px; color: var(--muted); }
+.rb-text .rb-sub strong { font-family: 'Space Mono', monospace; font-size: 14px; }
+
+/* topup box */
+.topup-badge {
+  display: flex; align-items: flex-start; gap: 14px;
+  background: rgba(0,255,174,0.05);
+  border: 1px solid rgba(0,255,174,0.15);
+  border-radius: 14px; padding: 16px 18px; margin-top: 14px;
+}
+
+.topup-badge-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: rgba(0,255,174,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--accent); flex-shrink: 0;
+}
+
+.topup-badge-text .tbt-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.topup-badge-text .tbt-row   { font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+.topup-badge-text .tbt-row strong { color: #fff; font-family: 'Space Mono', monospace; }
+
+/* ── chart card ── */
+.chart-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 22px; padding: 36px;
+  position: relative; margin-bottom: 24px;
+  animation: fadeUp .6s ease both .2s;
+}
+
+.chart-card::before {
+  content: ''; position: absolute; top:0; left:0; right:0;
+  height: 3px; border-radius: 22px 22px 0 0;
+  background: linear-gradient(90deg, var(--accent), var(--a2));
+}
+
+.chart-card-hdr {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 28px;
+}
+
+.chart-card-hdr i { color: var(--accent); }
+
+/* explicit height — Chart.js requires this for maintainAspectRatio:false */
+.chart-wrap {
+  position: relative; width: 100%; height: 420px;
+}
+
+/* ── back button ── */
+.btn-back {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 13px 32px;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  border: none; border-radius: 13px;
+  font-size: 14px; font-weight: 700; font-family: 'Poppins',sans-serif;
+  color: #0b1a24; text-decoration: none; cursor: pointer;
+  position: relative; overflow: hidden;
+  transition: transform .3s, box-shadow .3s;
+}
+
+.btn-back::after {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(255,255,255,0.14); opacity: 0; transition: .3s;
+}
+
+.btn-back:hover::after { opacity: 1; }
+.btn-back:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,255,174,0.28); color: #0b1a24; }
+
+.back-row { text-align: center; animation: fadeUp .6s ease both .3s; }
+
+@media(max-width:900px) {
+  .gr-top { grid-template-columns: 1fr; }
+  .ring-card { padding: 32px 24px; }
+}
+
+@media(max-width:600px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .gr-header h1 { font-size: 24px; }
+  .chart-wrap { height: 300px; }
+}
+</style>
+
+<div class="gr-page">
+  <div class="gr-grid"></div>
+  <div class="gr-glow1"></div>
+  <div class="gr-glow2"></div>
+
+  <div class="gr-inner">
+
+    <!-- Header -->
+    <div class="gr-header">
+      <div class="gr-eyebrow"><i class="fa-solid fa-chart-line"></i> Goal Analysis</div>
+      <h1>{{ goal_type }} <span>Goal Result</span></h1>
+      <p>Here's your personalized financial roadmap based on your inputs.</p>
+    </div>
+
+    <!-- Top row: ring + stats -->
+    <div class="gr-top">
+
+      <!-- Ring card -->
+      <div class="ring-card">
+        <div class="ring-label">Goal Progress</div>
+
+        <div class="progress-ring-wrap">
+          <div class="progress-ring" id="progressRing">
+            <div class="ring-inner">
+              <div class="ring-pct" id="ringPct">0%</div>
+              <div class="ring-sub">Achieved</div>
+            </div>
+          </div>
+        </div>
+
+        {% if projected_value >= goal_amount %}
+          <div class="status-pill on-track">
+            <i class="fa-solid fa-circle-check"></i> On Track
+          </div>
+        {% else %}
+          <div class="status-pill needs-work">
+            <i class="fa-solid fa-triangle-exclamation"></i> Needs Improvement
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Stats card -->
+      <div class="stats-card">
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="sb-label"><i class="fa-solid fa-flag-checkered" style="color:var(--muted);"></i> Target Amount</div>
+            <div class="sb-value">₹{{ "{:,.0f}".format(goal_amount) }}</div>
+          </div>
+          <div class="stat-box">
+            <div class="sb-label"><i class="fa-solid fa-chart-line" style="color:var(--accent);"></i> Projected Value</div>
+            <div class="sb-value green">₹{{ "{:,.0f}".format(projected_value) }}</div>
+          </div>
+          <div class="stat-box">
+            <div class="sb-label"><i class="fa-solid fa-coins" style="color:var(--a2);"></i> Current SIP</div>
+            <div class="sb-value blue">₹{{ "{:,.0f}".format(monthly_sip) }}</div>
+          </div>
+          <div class="stat-box">
+            <div class="sb-label"><i class="fa-solid fa-bullseye" style="color:var(--red);"></i> Required SIP</div>
+            <div class="sb-value red">₹{{ "{:,.0f}".format(required_sip) }}</div>
+          </div>
+        </div>
+
+        <div class="glow-div"></div>
+
+        {% if projected_value >= goal_amount %}
+          <div class="result-banner surplus">
+            <div class="rb-icon" style="background:rgba(0,255,174,0.12);">🎉</div>
+            <div class="rb-text">
+              <div class="rb-title">You are on track!</div>
+              <div class="rb-sub">Surplus: <strong style="color:var(--accent);">₹{{ "{:,.0f}".format(projected_value - goal_amount) }}</strong> over your goal.</div>
+            </div>
+          </div>
+        {% else %}
+          <div class="result-banner shortfall">
+            <div class="rb-icon" style="background:rgba(255,107,107,0.12);">⚠️</div>
+            <div class="rb-text">
+              <div class="rb-title">Shortfall detected</div>
+              <div class="rb-sub">
+                Gap: <strong style="color:var(--red);">₹{{ "{:,.0f}".format(shortfall) }}</strong>
+                — Increase SIP by <strong style="color:var(--red);">₹{{ "{:,.0f}".format(required_sip - monthly_sip) }}</strong>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if enable_topup %}
+          <div class="topup-badge">
+            <div class="topup-badge-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+            <div class="topup-badge-text">
+              <div class="tbt-title">SIP Top-Up Strategy Active</div>
+              <div class="tbt-row">Annual Increase: <strong>{{ topup_percent }}%</strong></div>
+              <div class="tbt-row">Final Value with Top-Up: <strong>₹{{ "{:,.0f}".format(topup_value) }}</strong></div>
+            </div>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="chart-card">
+      <div class="chart-card-hdr">
+        <i class="fa-solid fa-chart-area"></i> Investment Growth Comparison
+      </div>
+      <div class="chart-wrap">
+        <canvas id="comparisonChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Back button -->
+    <div class="back-row">
+      <a href="{{ url_for('dashboard') }}" class="btn-back">
+        <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+  /* ── animated progress ring ── */
+  var target  = {{ progress_percent }};
+  var ring    = document.getElementById("progressRing");
+  var pctText = document.getElementById("ringPct");
+  var current = 0;
+
+  /* colour: green if on track, red if not */
+  var color = target >= 100 ? "#00ffae" : (target >= 60 ? "#ffd700" : "#ff6b6b");
+
+  var iv = setInterval(function() {
+    if (current >= Math.min(target, 100)) {
+      clearInterval(iv);
+    } else {
+      current++;
+      pctText.textContent = current + "%";
+      ring.style.background =
+        "conic-gradient(" + color + " " + (current * 3.6) + "deg, rgba(255,255,255,0.06) 0deg)";
+    }
+  }, 14);
+
+  /* ── growth chart ── */
+  var growthData  = {{ growth_data | tojson | safe }};
+  var requiredSip = {{ required_sip }};
+  var years       = growthData.length;
+  var reqGrowth   = [];
+  var total       = 0;
+  var rate        = 0.12;
+
+  for (var i = 1; i <= years; i++) {
+    total = (total + requiredSip * 12) * (1 + rate);
+    reqGrowth.push(Math.round(total));
+  }
+
+  new Chart(document.getElementById("comparisonChart"), {
+    type: "line",
+    data: {
+      labels: growthData.map(function(_, i) { return "Year " + (i + 1); }),
+      datasets: [
+        {
+          label: "Current SIP Growth",
+          data: growthData,
+          borderColor: "#00ffae",
+          borderWidth: 2.5,
+          backgroundColor: "rgba(0,255,174,0.08)",
+          fill: true, tension: 0.42,
+          pointRadius: 3,
+          pointBackgroundColor: "#00ffae",
+          pointBorderColor: "#0f2435",
+          pointBorderWidth: 2
+        },
+        {
+          label: "Required SIP Growth",
+          data: reqGrowth,
+          borderColor: "#ff6b6b",
+          borderWidth: 2.5,
+          backgroundColor: "rgba(255,107,107,0.07)",
+          fill: true, tension: 0.42,
+          pointRadius: 3,
+          pointBackgroundColor: "#ff6b6b",
+          pointBorderColor: "#0f2435",
+          pointBorderWidth: 2,
+          borderDash: [6, 4]
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 1800, easing: "easeOutQuart" },
+      plugins: {
+        legend: {
+          position: "top",
+          labels: {
+            color: "#7a9bb0",
+            font: { size: 13, family: "Poppins", weight: "500" },
+            usePointStyle: true,
+            pointStyleWidth: 12,
+            padding: 24
+          }
+        },
+        tooltip: {
+          backgroundColor: "#0d1f2b",
+          titleColor: "#e2e8f0",
+          bodyColor: "#7a9bb0",
+          borderColor: "rgba(0,255,174,0.2)",
+          borderWidth: 1,
+          padding: 14, cornerRadius: 10,
+          titleFont: { size: 13, family: "Poppins", weight: "700" },
+          bodyFont: { size: 12, family: "Poppins" },
+          callbacks: {
+            label: function(ctx) {
+              var v = ctx.parsed.y;
+              var formatted = v >= 10000000
+                ? "₹" + (v / 10000000).toFixed(2) + "Cr"
+                : v >= 100000
+                  ? "₹" + (v / 100000).toFixed(1) + "L"
+                  : "₹" + (v / 1000).toFixed(0) + "K";
+              return "  " + ctx.dataset.label + ": " + formatted;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: "#4a6070", font: { size: 12, family: "Poppins" }, padding: 8 },
+          grid:  { color: "rgba(255,255,255,0.04)" },
+          border: { display: false }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: {
+            color: "#4a6070",
+            font: { size: 11, family: "Poppins" },
+            padding: 10,
+            callback: function(v) {
+              return v >= 10000000
+                ? "₹" + (v / 10000000).toFixed(1) + "Cr"
+                : v >= 100000
+                  ? "₹" + (v / 100000).toFixed(0) + "L"
+                  : v >= 1000
+                    ? "₹" + (v / 1000).toFixed(0) + "K"
+                    : "₹" + v;
+            }
+          },
+          grid:   { color: "rgba(255,255,255,0.05)" },
+          border: { display: false }
+        }
+      },
+      layout: { padding: { top: 8, bottom: 4, left: 4, right: 4 } }
+    }
+  });
+});
+</script>
+
+{% endblock %}

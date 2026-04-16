@@ -1,0 +1,918 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+:root {
+  --bg:     #0b1a24;
+  --bg2:    #0d1f2b;
+  --bg3:    #0f2435;
+  --accent: #00ffae;
+  --a2:     #00c3ff;
+  --text:   #e2e8f0;
+  --muted:  #7a9bb0;
+  --dim:    #4a6070;
+  --gold:   #ffd700;
+  --red:    #ff6b6b;
+  --purple: #7b61ff;
+}
+
+/* ── page ── */
+.hub-page {
+  min-height: 100vh;
+  padding: 52px 24px 80px;
+  font-family: 'Poppins', sans-serif;
+  color: var(--text);
+  position: relative;
+}
+
+.hub-grid {
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,174,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,174,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gmv 22s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+@keyframes gmv { to { background-position: 60px 60px; } }
+
+.hub-glow1 {
+  position: fixed; width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,255,174,0.05) 0%, transparent 70%);
+  top: -200px; right: -200px;
+  pointer-events: none; z-index: 0;
+  animation: gbl 12s ease-in-out infinite;
+}
+.hub-glow2 {
+  position: fixed; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,195,255,0.04) 0%, transparent 70%);
+  bottom: -150px; left: -150px;
+  pointer-events: none; z-index: 0;
+  animation: gbl 14s ease-in-out infinite reverse;
+}
+@keyframes gbl {
+  0%,100% { transform: scale(1); }
+  50%     { transform: scale(1.07) translateY(20px); }
+}
+
+.hub-inner {
+  position: relative; z-index: 1;
+  max-width: 1200px; margin: 0 auto;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── header ── */
+.hub-header {
+  text-align: center; margin-bottom: 48px;
+  animation: fadeUp .6s ease both;
+}
+
+.hub-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,255,174,0.08); border: 1px solid rgba(0,255,174,0.22);
+  color: var(--accent); font-size: 11px; font-weight: 600;
+  padding: 6px 16px; border-radius: 30px;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 18px;
+}
+
+.pulse-dot {
+  width: 6px; height: 6px; background: var(--accent); border-radius: 50%;
+  animation: pd 2s ease infinite;
+}
+@keyframes pd {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%     { opacity:0.4; transform:scale(1.6); }
+}
+
+.hub-header h1 {
+  font-size: 36px; font-weight: 800; color: #fff;
+  margin-bottom: 12px; line-height: 1.2;
+}
+
+.hub-header h1 span {
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hub-header p { font-size: 15px; color: var(--muted); max-width: 520px; margin: 0 auto; }
+
+/* ── nav + search bar ── */
+.hub-navbar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 16px; padding: 14px 20px;
+  margin-bottom: 48px;
+  animation: fadeUp .6s ease both .1s;
+  flex-wrap: wrap; gap: 14px;
+}
+
+.hub-nav-links {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+}
+
+.hub-nav-link {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 16px; border-radius: 10px;
+  text-decoration: none; font-size: 13.5px; font-weight: 500;
+  color: var(--muted); transition: all .25s;
+}
+
+.hub-nav-link:hover {
+  color: var(--accent); background: rgba(0,255,174,0.07);
+}
+
+.hub-nav-link.active {
+  color: var(--accent); background: rgba(0,255,174,0.1);
+  border: 1px solid rgba(0,255,174,0.2);
+}
+
+.hub-nav-link i { font-size: 13px; }
+
+/* search */
+.hub-search-wrap { position: relative; }
+
+.hub-search-wrap i {
+  position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--dim); font-size: 13px; pointer-events: none;
+}
+
+.hub-search-wrap input {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px; padding: 10px 14px 10px 40px;
+  font-size: 13.5px; font-family: 'Poppins',sans-serif;
+  color: var(--text); outline: none; width: 240px;
+  transition: all .25s;
+}
+.hub-search-wrap input::placeholder { color: var(--dim); }
+.hub-search-wrap input:focus {
+  border-color: rgba(0,255,174,0.35);
+  background: rgba(0,255,174,0.03);
+  box-shadow: 0 0 0 3px rgba(0,255,174,0.06);
+  width: 280px;
+}
+
+/* ── hero banner ── */
+.hub-hero {
+  background: var(--bg3);
+  border: 1px solid rgba(0,255,174,0.1);
+  border-radius: 22px; padding: 48px 44px;
+  margin-bottom: 60px;
+  position: relative; overflow: hidden;
+  animation: fadeUp .6s ease both .15s;
+}
+
+.hub-hero::before {
+  content: ''; position: absolute; top:0; left:0; right:0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--a2));
+}
+
+/* hero bg glow */
+.hub-hero::after {
+  content: ''; position: absolute;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,255,174,0.06) 0%, transparent 70%);
+  right: -100px; top: -100px; pointer-events: none;
+}
+
+.hub-hero-inner {
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: center; gap: 40px;
+  position: relative; z-index: 1;
+}
+
+.hub-hero h2 {
+  font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 10px;
+}
+
+.hub-hero h2 span {
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hub-hero p { font-size: 14.5px; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+
+.hero-stats {
+  display: flex; gap: 28px; flex-wrap: wrap;
+}
+
+.hero-stat .hv {
+  font-size: 22px; font-weight: 800;
+  font-family: 'Space Mono', monospace; color: #fff;
+  line-height: 1;
+}
+.hero-stat .hv span { color: var(--accent); }
+.hero-stat .hl { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .8px; margin-top: 4px; }
+
+.hero-right-card {
+  background: rgba(0,255,174,0.06);
+  border: 1px solid rgba(0,255,174,0.15);
+  border-radius: 18px; padding: 28px 32px;
+  text-align: center; min-width: 200px;
+  flex-shrink: 0;
+}
+
+.hero-right-card .hrc-icon {
+  font-size: 36px; margin-bottom: 10px; display: block;
+}
+
+.hero-right-card .hrc-label { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+
+.btn-hero {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 24px;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  border: none; border-radius: 11px;
+  font-size: 13.5px; font-weight: 700; font-family: 'Poppins',sans-serif;
+  color: #0b1a24; text-decoration: none; cursor: pointer;
+  transition: all .3s; white-space: nowrap;
+}
+.btn-hero:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,255,174,0.3); color: #0b1a24; }
+
+/* ── section header ── */
+.section-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.section-hdr-left {
+  display: flex; align-items: center; gap: 12px;
+}
+
+.section-hdr-icon {
+  width: 38px; height: 38px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+
+.section-hdr-text h3 { font-size: 18px; font-weight: 800; color: #fff; margin: 0 0 2px; }
+.section-hdr-text p  { font-size: 12px; color: var(--dim); margin: 0; }
+
+.btn-see-all {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 9px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+  text-decoration: none; transition: all .25s;
+}
+.btn-see-all:hover { color: var(--accent); border-color: rgba(0,255,174,0.2); background: rgba(0,255,174,0.05); }
+
+/* ── news / blog cards ── */
+.cards-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 20px; margin-bottom: 60px;
+}
+
+.news-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 18px; overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: all .35s;
+  animation: fadeUp .6s ease both;
+}
+
+.news-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0,255,174,0.15);
+  box-shadow: 0 20px 50px rgba(0,0,0,.4);
+}
+
+.news-card:nth-child(1) { animation-delay:.05s; }
+.news-card:nth-child(2) { animation-delay:.15s; }
+.news-card:nth-child(3) { animation-delay:.25s; }
+
+.news-card-img {
+  width: 100%; height: 180px; object-fit: cover;
+  display: block;
+}
+
+/* fallback if no image */
+.news-card-img-placeholder {
+  width: 100%; height: 180px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 42px;
+}
+
+.news-card-body {
+  padding: 20px; flex: 1; display: flex; flex-direction: column; gap: 10px;
+}
+
+.news-card-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .8px; padding: 3px 10px; border-radius: 20px;
+  width: fit-content;
+}
+
+.news-card-tag.green { background: rgba(0,255,174,0.1); color: var(--accent); }
+.news-card-tag.blue  { background: rgba(0,195,255,0.1); color: var(--a2); }
+.news-card-tag.gold  { background: rgba(255,215,0,0.1); color: var(--gold); }
+.news-card-tag.red   { background: rgba(255,107,107,0.1); color: var(--red); }
+.news-card-tag.purple{ background: rgba(123,97,255,0.1); color: var(--purple); }
+
+.news-card-title {
+  font-size: 15px; font-weight: 700; color: #fff; line-height: 1.4;
+  margin: 0;
+}
+
+.news-card-excerpt {
+  font-size: 12.5px; color: var(--muted); line-height: 1.65; margin: 0;
+  flex: 1;
+}
+
+.news-card-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.nf-meta { font-size: 11px; color: var(--dim); display: flex; align-items: center; gap: 5px; }
+.nf-meta i { font-size: 10px; }
+
+.btn-read {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  font-size: 12px; font-weight: 700; font-family: 'Poppins',sans-serif;
+  color: #0b1a24; text-decoration: none;
+  transition: all .3s;
+}
+.btn-read:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,255,174,0.25); color: #0b1a24; }
+
+/* ── articles list ── */
+.articles-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 16px; margin-bottom: 60px;
+}
+
+.article-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 16px; padding: 22px 22px 18px;
+  display: flex; flex-direction: column; gap: 10px;
+  transition: all .3s;
+  animation: fadeUp .6s ease both;
+}
+
+.article-card:hover {
+  border-color: rgba(0,255,174,0.15);
+  transform: translateY(-4px);
+  box-shadow: 0 14px 36px rgba(0,0,0,.35);
+}
+
+.article-card:nth-child(1){ animation-delay:.05s; }
+.article-card:nth-child(2){ animation-delay:.15s; }
+.article-card:nth-child(3){ animation-delay:.25s; }
+
+.ac-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+
+.ac-title { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.3; }
+
+.ac-desc { font-size: 12.5px; color: var(--muted); line-height: 1.65; flex: 1; }
+
+.ac-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.ac-read-time { font-size: 11px; color: var(--dim); display: flex; align-items: center; gap: 5px; }
+
+/* ── tips section ── */
+.tips-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 20px; margin-bottom: 60px;
+}
+
+.tip-main {
+  background: var(--bg3);
+  border: 1px solid rgba(0,255,174,0.12);
+  border-radius: 20px; padding: 32px;
+  position: relative; overflow: hidden;
+  animation: fadeUp .6s ease both .05s;
+}
+
+.tip-main::before {
+  content: ''; position: absolute; top:0; left:0; right:0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--a2));
+}
+
+.tip-main::after {
+  content: ''; position: absolute;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(0,255,174,0.06) 0%, transparent 70%);
+  bottom: -40px; right: -40px; pointer-events: none;
+}
+
+.tip-main-hdr {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+}
+
+.tip-main-hdr-icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: rgba(0,255,174,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.tip-main-hdr-text h4 { font-size: 16px; font-weight: 700; color: var(--accent); margin: 0 0 2px; }
+.tip-main-hdr-text p  { font-size: 12px; color: var(--dim); margin: 0; }
+
+.tip-text {
+  font-size: 15px; color: var(--text); line-height: 1.75;
+  position: relative; z-index: 1;
+}
+
+/* quick tips */
+.tip-side {
+  background: var(--bg3);
+  border: 1px solid rgba(0,195,255,0.12);
+  border-radius: 20px; padding: 32px;
+  position: relative; overflow: hidden;
+  animation: fadeUp .6s ease both .15s;
+}
+
+.tip-side::before {
+  content: ''; position: absolute; top:0; left:0; right:0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--a2), var(--purple));
+}
+
+.tip-side h4 {
+  font-size: 16px; font-weight: 700; color: var(--a2);
+  margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+}
+
+.quick-tip {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.quick-tip:last-child { border-bottom: none; padding-bottom: 0; }
+
+.qt-icon {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: rgba(0,195,255,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--a2); flex-shrink: 0;
+}
+
+.qt-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* ── author box ── */
+.author-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 20px; padding: 32px;
+  display: flex; align-items: center; gap: 24px;
+  animation: fadeUp .6s ease both .1s;
+  margin-bottom: 0;
+}
+
+.author-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 800; color: #0b1a24;
+  flex-shrink: 0;
+}
+
+.author-name { font-size: 17px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+.author-role {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .8px; color: var(--accent); margin-bottom: 10px;
+}
+.author-bio  { font-size: 13.5px; color: var(--muted); line-height: 1.65; margin: 0; }
+
+/* ── filter tabs ── */
+.filter-tabs {
+  display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap;
+}
+
+.filter-tab {
+  padding: 6px 16px; border-radius: 20px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+  cursor: pointer; transition: all .25s;
+}
+
+.filter-tab:hover { color: var(--accent); border-color: rgba(0,255,174,0.2); }
+
+.filter-tab.active {
+  background: rgba(0,255,174,0.1);
+  border-color: rgba(0,255,174,0.3);
+  color: var(--accent);
+}
+
+/* section spacing */
+.hub-section { margin-bottom: 64px; }
+
+/* responsive */
+@media(max-width:960px) {
+  .cards-grid    { grid-template-columns: 1fr 1fr; }
+  .articles-grid { grid-template-columns: 1fr 1fr; }
+  .tips-grid     { grid-template-columns: 1fr; }
+  .hub-hero-inner{ grid-template-columns: 1fr; }
+  .hero-right-card{ display: none; }
+}
+
+@media(max-width:660px) {
+  .hub-header h1 { font-size: 26px; }
+  .cards-grid    { grid-template-columns: 1fr; }
+  .articles-grid { grid-template-columns: 1fr; }
+  .hub-navbar    { flex-direction: column; align-items: flex-start; }
+  .hub-search-wrap input { width: 100%; }
+  .hub-search-wrap input:focus { width: 100%; }
+  .author-card   { flex-direction: column; text-align: center; }
+}
+</style>
+
+<div class="hub-page">
+  <div class="hub-grid"></div>
+  <div class="hub-glow1"></div>
+  <div class="hub-glow2"></div>
+
+  <div class="hub-inner">
+
+    <!-- ── Header ── -->
+    <div class="hub-header">
+      <div class="hub-eyebrow"><div class="pulse-dot"></div> Stay Informed</div>
+      <h1>Finance <span>Hub</span></h1>
+      <p>Latest market news, expert blogs, investment articles and smart investor tips — all in one place.</p>
+    </div>
+
+    <!-- ── Navbar ── -->
+    <div class="hub-navbar">
+      <div class="hub-nav-links">
+        <a href="/finance_news"     class="hub-nav-link active"><i class="fa-solid fa-newspaper"></i> News</a>
+        <a href="/finance_blogs"    class="hub-nav-link"><i class="fa-solid fa-pen-nib"></i> Blogs</a>
+        <a href="/finance/articles" class="hub-nav-link"><i class="fa-solid fa-book-open"></i> Articles</a>
+        <a href="/market"           class="hub-nav-link"><i class="fa-solid fa-chart-line"></i> Market</a>
+      </div>
+      <div class="hub-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="financeSearch" placeholder="Search news, blogs…" onkeyup="searchFinance()">
+      </div>
+    </div>
+
+    <!-- ── Hero Banner ── -->
+    <div class="hub-hero">
+      <div class="hub-hero-inner">
+        <div>
+          <h2>📊 <span>Smart Finance</span> Hub</h2>
+          <p>Stay updated with live market movements, expert analysis, and curated investment knowledge designed to help you make better financial decisions.</p>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hv">3<span>+</span></div>
+              <div class="hl">News Today</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hv">3<span>+</span></div>
+              <div class="hl">Expert Blogs</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hv">3<span>+</span></div>
+              <div class="hl">Articles</div>
+            </div>
+          </div>
+          <a href="/market" class="btn-hero" style="margin-top:24px;">
+            <i class="fa-solid fa-chart-line"></i> View Market Insights
+          </a>
+        </div>
+        <div class="hero-right-card">
+          <span class="hrc-icon">📈</span>
+          <div class="hrc-label">Market is Open</div>
+          <div style="font-size:22px;font-weight:800;font-family:'Space Mono',monospace;color:var(--accent);margin-bottom:4px;">LIVE</div>
+          <div style="font-size:11px;color:var(--dim);">Track real-time updates</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── News Section ── -->
+    <div class="hub-section" id="news-section">
+      <div class="section-hdr">
+        <div class="section-hdr-left">
+          <div class="section-hdr-icon" style="background:rgba(0,255,174,0.1);">
+            <i class="fa-solid fa-newspaper" style="color:var(--accent);"></i>
+          </div>
+          <div class="section-hdr-text">
+            <h3>Latest Finance News</h3>
+            <p>Stay current with market-moving headlines</p>
+          </div>
+        </div>
+        <a href="/finance_news" class="btn-see-all"><i class="fa-solid fa-arrow-right"></i> See All</a>
+      </div>
+
+      <div class="filter-tabs">
+        <div class="filter-tab active" onclick="filterTab(this,'all','news-section')">All</div>
+        <div class="filter-tab" onclick="filterTab(this,'markets','news-section')">Markets</div>
+        <div class="filter-tab" onclick="filterTab(this,'rbi','news-section')">RBI & Policy</div>
+        <div class="filter-tab" onclick="filterTab(this,'commodities','news-section')">Commodities</div>
+      </div>
+
+      <div class="cards-grid">
+
+        <div class="news-card finance-item" data-category="markets">
+          <img src="/static/blog_images/news1.jpg" class="news-card-img"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="news-card-img-placeholder" style="display:none;background:rgba(0,255,174,0.06);">📈</div>
+          <div class="news-card-body">
+            <div class="news-card-tag green"><i class="fa-solid fa-circle" style="font-size:6px;"></i> Markets</div>
+            <h5 class="news-card-title">Stock Market Hits Record High</h5>
+            <p class="news-card-excerpt">Understand today's record-breaking stock market — what drove this surge, which sectors led the rally, and what it means for your portfolio.</p>
+            <div class="news-card-footer">
+              <div class="nf-meta"><i class="fa-regular fa-clock"></i> 3 min read</div>
+              <a href="/news/market-high" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="news-card finance-item" data-category="rbi">
+          <img src="/static/blog_images/news2.jpg" class="news-card-img"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="news-card-img-placeholder" style="display:none;background:rgba(0,195,255,0.06);">🏦</div>
+          <div class="news-card-body">
+            <div class="news-card-tag blue"><i class="fa-solid fa-circle" style="font-size:6px;"></i> RBI & Policy</div>
+            <h5 class="news-card-title">RBI Policy Update — What It Means for You</h5>
+            <p class="news-card-excerpt">The RBI's latest monetary policy decision and its direct impact on home loan rates, savings accounts, and the broader Indian financial landscape.</p>
+            <div class="news-card-footer">
+              <div class="nf-meta"><i class="fa-regular fa-clock"></i> 4 min read</div>
+              <a href="/news/rbi-policy" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="news-card finance-item" data-category="commodities">
+          <img src="/static/blog_images/news3.jpg" class="news-card-img"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="news-card-img-placeholder" style="display:none;background:rgba(255,215,0,0.06);">🥇</div>
+          <div class="news-card-body">
+            <div class="news-card-tag gold"><i class="fa-solid fa-circle" style="font-size:6px;"></i> Commodities</div>
+            <h5 class="news-card-title">Gold Prices Surge to New Highs</h5>
+            <p class="news-card-excerpt">A sudden rise in gold prices — what geopolitical and economic factors are driving the rally and what it means for gold investors going forward.</p>
+            <div class="news-card-footer">
+              <div class="nf-meta"><i class="fa-regular fa-clock"></i> 3 min read</div>
+              <a href="/news/gold-rise" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Blogs Section ── -->
+    <div class="hub-section" id="blogs-section">
+      <div class="section-hdr">
+        <div class="section-hdr-left">
+          <div class="section-hdr-icon" style="background:rgba(0,195,255,0.1);">
+            <i class="fa-solid fa-pen-nib" style="color:var(--a2);"></i>
+          </div>
+          <div class="section-hdr-text">
+            <h3>Investment Blogs</h3>
+            <p>Expert-written guides and strategies</p>
+          </div>
+        </div>
+        <a href="/finance_blogs" class="btn-see-all"><i class="fa-solid fa-arrow-right"></i> See All</a>
+      </div>
+
+      <div class="cards-grid">
+
+        <div class="news-card finance-item">
+          <img src="/static/blog_images/news1.jpg" class="news-card-img"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="news-card-img-placeholder" style="display:none;background:rgba(0,255,174,0.06);">💰</div>
+          <div class="news-card-body">
+            <div class="news-card-tag green"><i class="fa-solid fa-circle" style="font-size:6px;"></i> SIP Strategy</div>
+            <h5 class="news-card-title">Why SIP is the Best Long-Term Strategy</h5>
+            <p class="news-card-excerpt">Discover how a disciplined SIP approach builds real long-term wealth through the power of compounding, rupee cost averaging, and market consistency.</p>
+            <div class="news-card-footer">
+              <div class="nf-meta"><i class="fa-regular fa-clock"></i> 5 min read</div>
+              <a href="/blog/sip-strategy" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="news-card finance-item">
+          <img src="/static/blog_images/news2.jpg" class="news-card-img"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="news-card-img-placeholder" style="display:none;background:rgba(255,107,107,0.06);">⚠️</div>
+          <div class="news-card-body">
+            <div class="news-card-tag red"><i class="fa-solid fa-circle" style="font-size:6px;"></i> Beginners</div>
+            <h5 class="news-card-title">5 Investment Mistakes Beginners Must Avoid</h5>
+            <p class="news-card-excerpt">From panic selling to ignoring diversification — learn the 5 most common traps new investors fall into and how to sidestep them for better returns.</p>
+            <div class="news-card-footer">
+              <div class="nf-meta"><i class="fa-regular fa-clock"></i> 6 min read</div>
+              <a href="/blog/investment-mistakes" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="news-card finance-item">
+          <img src="/static/blog_images/news3.jpg" class="news-card-img"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="news-card-img-placeholder" style="display:none;background:rgba(123,97,255,0.06);">🎯</div>
+          <div class="news-card-body">
+            <div class="news-card-tag purple"><i class="fa-solid fa-circle" style="font-size:6px;"></i> Portfolio</div>
+            <h5 class="news-card-title">How to Build a Balanced Investment Portfolio</h5>
+            <p class="news-card-excerpt">Diversifying across stocks, mutual funds, bonds and gold can significantly reduce risk while improving long-term financial stability and returns.</p>
+            <div class="news-card-footer">
+              <div class="nf-meta"><i class="fa-regular fa-clock"></i> 7 min read</div>
+              <a href="/blog/balanced-portfolio" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Articles Section ── -->
+    <div class="hub-section" id="articles-section">
+      <div class="section-hdr">
+        <div class="section-hdr-left">
+          <div class="section-hdr-icon" style="background:rgba(255,215,0,0.1);">
+            <i class="fa-solid fa-book-open" style="color:var(--gold);"></i>
+          </div>
+          <div class="section-hdr-text">
+            <h3>Finance Articles</h3>
+            <p>Deep-dive educational resources</p>
+          </div>
+        </div>
+        <a href="/finance/articles" class="btn-see-all"><i class="fa-solid fa-arrow-right"></i> See All</a>
+      </div>
+
+      <div class="articles-grid">
+
+        <div class="article-card finance-item">
+          <div class="ac-icon" style="background:rgba(0,255,174,0.1);">📊</div>
+          <div class="ac-title">Stock Market Basics</div>
+          <div class="ac-desc">A beginner-friendly breakdown of how stock markets work, how companies are valued, and how investors earn returns through capital appreciation and dividends.</div>
+          <div class="ac-footer">
+            <div class="ac-read-time"><i class="fa-regular fa-clock"></i> 8 min read</div>
+            <a href="/article/stock" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+          </div>
+        </div>
+
+        <div class="article-card finance-item">
+          <div class="ac-icon" style="background:rgba(0,195,255,0.1);">🗺️</div>
+          <div class="ac-title">Beginner Investment Roadmap</div>
+          <div class="ac-desc">A clear step-by-step guide covering everything from opening a demat account to choosing your first SIP — designed for complete investment beginners.</div>
+          <div class="ac-footer">
+            <div class="ac-read-time"><i class="fa-regular fa-clock"></i> 10 min read</div>
+            <a href="/article/roadmap" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+          </div>
+        </div>
+
+        <div class="article-card finance-item">
+          <div class="ac-icon" style="background:rgba(255,107,107,0.1);">💸</div>
+          <div class="ac-title">Inflation and Your Money</div>
+          <div class="ac-desc">Learn how rising inflation silently erodes purchasing power, why keeping money idle is a risk, and which asset classes historically beat inflation effectively.</div>
+          <div class="ac-footer">
+            <div class="ac-read-time"><i class="fa-regular fa-clock"></i> 6 min read</div>
+            <a href="/article/inflation" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Tips Section ── -->
+    <div class="hub-section">
+      <div class="section-hdr" style="margin-bottom:28px;">
+        <div class="section-hdr-left">
+          <div class="section-hdr-icon" style="background:rgba(255,215,0,0.1);">
+            <i class="fa-solid fa-lightbulb" style="color:var(--gold);"></i>
+          </div>
+          <div class="section-hdr-text">
+            <h3>Smart Investor Tips</h3>
+            <p>Actionable wisdom for every investor</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tips-grid">
+
+        <div class="tip-main">
+          <div class="tip-main-hdr">
+            <div class="tip-main-hdr-icon">💡</div>
+            <div class="tip-main-hdr-text">
+              <h4>Tip of the Moment</h4>
+              <p>AI-curated insight just for you</p>
+            </div>
+          </div>
+          <div class="tip-text">{{ tip }}</div>
+        </div>
+
+        <div class="tip-side">
+          <h4><i class="fa-solid fa-bolt"></i> Quick Tips</h4>
+
+          <div class="quick-tip">
+            <div class="qt-icon"><i class="fa-solid fa-chart-pie"></i></div>
+            <div class="qt-text">Diversify your portfolio across multiple asset classes — stocks, mutual funds, bonds and gold.</div>
+          </div>
+
+          <div class="quick-tip">
+            <div class="qt-icon"><i class="fa-solid fa-repeat"></i></div>
+            <div class="qt-text">Invest regularly through SIP. Consistency beats timing the market every single time.</div>
+          </div>
+
+          <div class="quick-tip">
+            <div class="qt-icon"><i class="fa-solid fa-receipt"></i></div>
+            <div class="qt-text">Track your monthly spending. Knowing where money goes is the first step to saving more.</div>
+          </div>
+
+          <div class="quick-tip">
+            <div class="qt-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+            <div class="qt-text">Rebalance your portfolio at least once a year to maintain your target asset allocation.</div>
+          </div>
+
+          <div class="quick-tip">
+            <div class="qt-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="qt-text">Always keep an emergency fund of 6 months' expenses in a liquid account before investing.</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Author / About Box ── -->
+    <div class="author-card">
+      <div class="author-avatar">SI</div>
+      <div>
+        <div class="author-name">SmartInvest Team</div>
+        <div class="author-role">Financial Education · Research · Insights</div>
+        <p class="author-bio">SmartInvest provides financial education, investing insights, and wealth-building strategies to help investors make smarter decisions in stocks, mutual funds, and long-term investing. All content is for educational purposes only.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ── live search ── */
+function searchFinance() {
+  var query = document.getElementById("financeSearch").value.toLowerCase();
+  var items = document.querySelectorAll(".finance-item");
+  items.forEach(function(item) {
+    item.style.display = item.innerText.toLowerCase().includes(query) ? "" : "none";
+  });
+}
+
+/* ── filter tabs ── */
+function filterTab(el, category, sectionId) {
+  /* update active tab */
+  var section = document.getElementById(sectionId);
+  section.querySelectorAll(".filter-tab").forEach(function(t) {
+    t.classList.remove("active");
+  });
+  el.classList.add("active");
+
+  /* filter cards in that section */
+  section.querySelectorAll(".finance-item[data-category]").forEach(function(card) {
+    if (category === "all" || card.getAttribute("data-category") === category) {
+      card.style.display = "";
+    } else {
+      card.style.display = "none";
+    }
+  });
+}
+
+/* ── scroll reveal ── */
+var revealItems = document.querySelectorAll(".news-card, .article-card, .tip-main, .tip-side, .author-card");
+var io = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = "1";
+      entry.target.style.transform = "translateY(0)";
+      io.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+revealItems.forEach(function(el) {
+  el.style.opacity    = "0";
+  el.style.transform  = "translateY(20px)";
+  el.style.transition = "opacity .6s ease, transform .6s ease";
+  io.observe(el);
+});
+</script>
+
+{% endblock %}

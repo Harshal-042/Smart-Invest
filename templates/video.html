@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+:root {
+  --bg:     #0b1a24;
+  --bg2:    #0d1f2b;
+  --bg3:    #0f2435;
+  --accent: #00ffae;
+  --a2:     #00c3ff;
+  --text:   #e2e8f0;
+  --muted:  #7a9bb0;
+  --dim:    #4a6070;
+  --gold:   #ffd700;
+  --purple: #7b61ff;
+}
+
+.video-page {
+  min-height: 100vh;
+  padding: 52px 24px 80px;
+  font-family: 'Poppins', sans-serif;
+  color: var(--text);
+  position: relative;
+}
+
+/* ── bg ── */
+.vp-grid-bg {
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,174,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,174,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gmv 22s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+@keyframes gmv { to { background-position: 60px 60px; } }
+
+.vp-glow1 {
+  position: fixed; width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,255,174,0.05) 0%, transparent 70%);
+  top: -200px; right: -200px; pointer-events: none; z-index: 0;
+  animation: gbl 12s ease-in-out infinite;
+}
+.vp-glow2 {
+  position: fixed; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,195,255,0.04) 0%, transparent 70%);
+  bottom: -150px; left: -150px; pointer-events: none; z-index: 0;
+  animation: gbl 14s ease-in-out infinite reverse;
+}
+@keyframes gbl {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.07) translateY(20px); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.vp-inner {
+  position: relative; z-index: 1;
+  max-width: 1100px; margin: 0 auto;
+}
+
+/* ── breadcrumb ── */
+.vp-breadcrumb {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--muted); font-size: 13px; font-weight: 500;
+  text-decoration: none;
+  padding: 8px 16px; border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  margin-bottom: 32px;
+  transition: all .25s;
+  animation: fadeUp .5s ease both;
+}
+.vp-breadcrumb:hover {
+  color: var(--accent);
+  border-color: rgba(0,255,174,0.25);
+  background: rgba(0,255,174,0.05);
+}
+
+/* ── video header ── */
+.vp-header {
+  margin-bottom: 28px;
+  animation: fadeUp .6s ease both .05s;
+}
+
+.vp-category-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(0,255,174,0.08);
+  border: 1px solid rgba(0,255,174,0.22);
+  color: var(--accent);
+  font-size: 10.5px; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: .8px;
+  margin-bottom: 14px;
+}
+
+.vp-title {
+  font-size: 26px; font-weight: 800; color: #fff;
+  line-height: 1.25; margin-bottom: 14px;
+}
+
+.vp-meta-row {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.vp-meta-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12.5px; color: var(--muted);
+}
+.vp-meta-item i { font-size: 11px; color: var(--dim); }
+.vp-meta-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--dim); }
+
+/* ── layout ── */
+.vp-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ── left column ── */
+
+/* player wrap */
+.vp-player-wrap {
+  position: relative; border-radius: 20px; overflow: hidden;
+  margin-bottom: 24px;
+  animation: fadeUp .6s ease both .1s;
+  border: 1px solid rgba(0,255,174,0.1);
+}
+
+.vp-player-wrap::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 3px; z-index: 2;
+  background: linear-gradient(90deg, var(--accent), var(--a2));
+}
+
+.vp-player-wrap iframe {
+  width: 100%; height: 420px;
+  border: none; display: block;
+}
+
+/* about card */
+.vp-about-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 20px; overflow: hidden;
+  position: relative;
+  animation: fadeUp .6s ease both .15s;
+}
+
+.vp-about-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--a2));
+}
+
+.vp-card-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex; align-items: center; gap: 10px;
+  font-size: 14px; font-weight: 700; color: #fff;
+}
+.vp-card-header i { color: var(--accent); font-size: 14px; }
+
+.vp-card-body { padding: 20px 24px 24px; }
+
+.vp-card-body p {
+  font-size: 13.5px; color: var(--muted); line-height: 1.75; margin-bottom: 12px;
+}
+.vp-card-body p:last-child { margin-bottom: 0; }
+
+/* ── right sidebar ── */
+
+.sidebar-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 18px; overflow: hidden;
+  margin-bottom: 20px;
+  position: relative;
+  animation: fadeUp .6s ease both .2s;
+}
+
+.sidebar-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--a2));
+}
+
+.sidebar-card-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex; align-items: center; gap: 9px;
+  font-size: 13.5px; font-weight: 700; color: #fff;
+}
+.sidebar-card-header i { color: var(--accent); font-size: 13px; }
+
+.sidebar-card-body { padding: 18px 20px; }
+
+/* learn list */
+.learn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+
+.learn-list li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 13px; color: var(--muted); line-height: 1.5;
+}
+
+.learn-list-icon {
+  width: 26px; height: 26px; border-radius: 8px;
+  background: rgba(0,255,174,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--accent); flex-shrink: 0; margin-top: 1px;
+}
+
+/* about smartinvest in sidebar */
+.si-about-text {
+  font-size: 12.5px; color: var(--muted); line-height: 1.7; margin: 0;
+}
+
+/* author strip */
+.vp-author-strip {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px;
+}
+.vp-author-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 15px; color: #0b1a24; flex-shrink: 0;
+}
+.vp-author-name { font-size: 13.5px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.vp-author-role { font-size: 11px; color: var(--dim); }
+
+/* progress indicator */
+.vp-progress-strip {
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(0,255,174,0.05);
+  border: 1px solid rgba(0,255,174,0.12);
+  border-radius: 12px; padding: 12px 16px;
+  margin-bottom: 20px;
+  font-size: 12.5px; color: var(--muted);
+}
+.vp-progress-strip i { color: var(--accent); font-size: 14px; }
+
+/* back btn */
+.btn-si-primary {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  color: #0b1a24; border: none;
+  padding: 12px 20px; border-radius: 12px;
+  font-size: 13.5px; font-weight: 700;
+  font-family: 'Poppins', sans-serif;
+  text-decoration: none; cursor: pointer; transition: all .3s;
+}
+.btn-si-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,255,174,0.3);
+  color: #0b1a24;
+}
+
+.btn-si-outline {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%;
+  background: transparent; color: var(--muted);
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 11px 20px; border-radius: 12px;
+  font-size: 13px; font-weight: 500;
+  font-family: 'Poppins', sans-serif;
+  text-decoration: none; cursor: pointer; transition: all .25s;
+  margin-top: 10px;
+}
+.btn-si-outline:hover { border-color: rgba(0,255,174,0.3); color: var(--accent); }
+
+/* ── responsive ── */
+@media (max-width: 900px) {
+  .vp-layout { grid-template-columns: 1fr; }
+  .vp-player-wrap iframe { height: 300px; }
+  .vp-title { font-size: 20px; }
+}
+</style>
+
+<div class="video-page">
+  <div class="vp-grid-bg"></div>
+  <div class="vp-glow1"></div>
+  <div class="vp-glow2"></div>
+
+  <div class="vp-inner">
+
+    <!-- Breadcrumb -->
+    <a href="/learn" class="vp-breadcrumb">
+      <i class="fa-solid fa-arrow-left"></i> Back to Learning Hub
+    </a>
+
+    <!-- Video Header -->
+    <div class="vp-header">
+      <div class="vp-category-tag">
+        <i class="fa-solid fa-circle" style="font-size:5px;"></i>
+        {{ video.category }}
+      </div>
+      <h1 class="vp-title">{{ video.title }}</h1>
+      <div class="vp-meta-row">
+        <div class="vp-meta-item">
+          <i class="fa-solid fa-graduation-cap"></i> SmartInvest
+        </div>
+        <div class="vp-meta-dot"></div>
+        <div class="vp-meta-item">
+          <i class="fa-regular fa-clock"></i> {{ video.duration }}
+        </div>
+        <div class="vp-meta-dot"></div>
+        <div class="vp-meta-item">
+          <i class="fa-solid fa-tag"></i> {{ video.category }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Two-column layout -->
+    <div class="vp-layout">
+
+      <!-- ── LEFT COLUMN ── -->
+      <div>
+
+        <!-- Video Player -->
+        <div class="vp-player-wrap">
+          <iframe
+            src="{{ video.youtube }}"
+            title="{{ video.title }}"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <!-- About This Lesson -->
+        <div class="vp-about-card">
+          <div class="vp-card-header">
+            <i class="fa-solid fa-circle-info"></i> About This Lesson
+          </div>
+          <div class="vp-card-body">
+            <div class="vp-author-strip">
+              <div class="vp-author-avatar">SI</div>
+              <div>
+                <div class="vp-author-name">SmartInvest Team</div>
+                <div class="vp-author-role">Financial Education · Research · Insights</div>
+              </div>
+            </div>
+            <p>This tutorial explains the key concepts related to <strong style="color:#fff;">{{ video.title }}</strong>. SmartInvest provides simple financial education to help beginners understand investments, markets, and wealth-building strategies.</p>
+            <p>By watching this video, you will gain practical knowledge about how to make better financial decisions and understand investment fundamentals.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── RIGHT SIDEBAR ── -->
+      <div>
+
+        <!-- Progress note -->
+        <div class="vp-progress-strip">
+          <i class="fa-solid fa-play-circle"></i>
+          <span>You're watching a lesson from the <strong style="color:#fff;">Investment Learning Hub</strong></span>
+        </div>
+
+        <!-- What You'll Learn -->
+        <div class="sidebar-card">
+          <div class="sidebar-card-header">
+            <i class="fa-solid fa-list-check"></i> What You Will Learn
+          </div>
+          <div class="sidebar-card-body">
+            <ul class="learn-list">
+              <li>
+                <div class="learn-list-icon"><i class="fa-solid fa-seedling"></i></div>
+                Basics of smart investing
+              </li>
+              <li>
+                <div class="learn-list-icon"><i class="fa-solid fa-book-open"></i></div>
+                Understanding financial concepts
+              </li>
+              <li>
+                <div class="learn-list-icon"><i class="fa-solid fa-chart-line"></i></div>
+                How to grow wealth over time
+              </li>
+              <li>
+                <div class="learn-list-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                Common beginner mistakes to avoid
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- About SmartInvest -->
+        <div class="sidebar-card">
+          <div class="sidebar-card-header">
+            <i class="fa-solid fa-building-columns"></i> About SmartInvest
+          </div>
+          <div class="sidebar-card-body">
+            <p class="si-about-text">SmartInvest is a financial learning platform designed to simplify investment knowledge for beginners. It provides finance news, blogs, market insights, and educational videos to help users make smarter financial decisions.</p>
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <a href="/learn" class="btn-si-primary">
+          <i class="fa-solid fa-arrow-left"></i> Back to Learning Hub
+        </a>
+        <a href="/finance_hub" class="btn-si-outline">
+          <i class="fa-solid fa-newspaper"></i> Open Finance Hub
+        </a>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

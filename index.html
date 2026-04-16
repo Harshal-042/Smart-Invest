@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SmartInvest - Premium Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+
+body{
+    margin:0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg,#0f2027,#1a2a33,#233b46);
+    color:white;
+}
+
+/* Sidebar */
+
+.sidebar{
+    width:260px;
+    height:100vh;
+    position:fixed;
+    background:#111a21;
+    padding-top:25px;
+    border-right:1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar h3{
+    text-align:center;
+    margin-bottom:40px;
+    font-weight:600;
+    color:#00ffae;
+}
+
+.sidebar a{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 25px;
+    color:#bbb;
+    text-decoration:none;
+    transition:0.3s;
+    font-size:15px;
+}
+
+.sidebar a:hover,
+.sidebar a.active{
+    background:rgba(0,255,174,0.1);
+    color:#00ffae;
+    border-left:4px solid #00ffae;
+}
+
+/* Main */
+
+.main{
+    margin-left:260px;
+    padding:30px;
+}
+
+/* Header */
+
+.dashboard-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.dashboard-header h2{
+    font-weight:600;
+}
+
+.user-box{
+    background:rgba(255,255,255,0.08);
+    padding:8px 15px;
+    border-radius:20px;
+}
+
+/* Cards */
+
+.card-modern{
+    background: rgba(255,255,255,0.07);
+    border-radius:18px;
+    padding:25px;
+    transition:0.3s;
+    backdrop-filter: blur(12px);
+}
+
+.card-modern:hover{
+    transform:translateY(-6px);
+    box-shadow:0 15px 35px rgba(0,0,0,0.4);
+}
+
+/* Score Ring */
+
+.score-ring{
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    background: conic-gradient(#00ffae 75%, rgba(255,255,255,0.08) 0%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:auto;
+}
+
+.score-ring span{
+    font-size:30px;
+    font-weight:bold;
+}
+
+.green{
+    color:#00ffae;
+}
+
+.stat{
+    font-size:30px;
+    font-weight:600;
+}
+
+.chart-box{
+    height:300px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h3>SmartInvest</h3>
+    <a href="#" class="active"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+    <a href="#"><i class="fa-solid fa-lightbulb"></i> Investment AI</a>
+    <a href="#"><i class="fa-solid fa-bullseye"></i> Goal Planner</a>
+    <a href="#"><i class="fa-solid fa-calculator"></i> Calculators</a>
+    <a href="#"><i class="fa-solid fa-chart-area"></i> Risk Analytics</a>
+    <a href="#"><i class="fa-solid fa-user-tie"></i> Advisor</a>
+    <a href="#"><i class="fa-solid fa-blog"></i> Blogs</a>
+    <a href="#"><i class="fa-solid fa-graduation-cap"></i> Learning</a>
+    <a href="#"><i class="fa-solid fa-user"></i> Profile</a>
+</div>
+
+<div class="main">
+
+    <div class="dashboard-header">
+        <h2>Financial Overview</h2>
+        <div class="user-box">
+            Welcome, Harshal 👋
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card-modern text-center">
+                <h6>Financial Health Score</h6>
+                <div class="score-ring mt-3">
+                    <span>75</span>
+                </div>
+                <p class="green mt-3">Strong Stability</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card-modern">
+                <h6>Active Goals</h6>
+                <div class="stat">3</div>
+                <p>Retirement • House • Emergency</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card-modern">
+                <h6>Total Portfolio</h6>
+                <div class="stat green">₹4,50,000</div>
+                <p>+12% Annual Growth</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-4 mt-4">
+
+        <div class="col-md-6">
+            <div class="card-modern">
+                <h6>Asset Allocation</h6>
+                <div class="chart-box">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card-modern">
+                <h6>Growth Projection</h6>
+                <div class="chart-box">
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Equity','Debt','Gold','FD'],
+        datasets: [{
+            data: [50,25,15,10],
+            backgroundColor:[
+                '#00ffae',
+                '#00c3ff',
+                '#ffd700',
+                '#ff6b6b'
+            ],
+            borderWidth:0
+        }]
+    },
+    options:{
+        plugins:{legend:{labels:{color:'white'}}}
+    }
+});
+
+new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+        labels:['Year1','Year2','Year3','Year4','Year5'],
+        datasets:[{
+            label:'Portfolio Growth',
+            data:[100000,150000,220000,300000,450000],
+            borderColor:'#00ffae',
+            backgroundColor:'rgba(0,255,174,0.1)',
+            fill:true,
+            tension:0.4
+        }]
+    },
+    options:{
+        plugins:{legend:{labels:{color:'white'}}},
+        scales:{
+            x:{ticks:{color:'white'}},
+            y:{ticks:{color:'white'}}
+        }
+    }
+});
+
+</script>
+
+</body>
+</html>
+
+"""@app.route('/select_plan/<int:plan_index>')
+def select_plan(plan_index):
+
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    universe = get_investment_universe()
+
+    for asset in universe:
+        if asset["name"] == plan_name:
+
+            strategy = asset["strategies"][0]
+            strategy_name = strategy["type"]
+
+            # Convert "12-14%" → 12
+            expected_return = float(
+                strategy["expected_return"].split('-')[0]
+            )
+
+            risk = asset["risk"]
+
+            connection = get_db_connection()
+            cursor = connection.cursor()
+
+            # Remove previous selected plan (optional but clean)
+            cursor.execute("""
+                DELETE FROM user_selected_plan
+                WHERE user_id = %s
+            """, (session['user_id'],))
+
+            # Insert new plan
+            cursor.execute("""
+                INSERT INTO user_selected_plan
+                (user_id, category_name, strategy_name, expected_return, risk_level)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (
+                session['user_id'],
+                plan_name,
+                strategy_name,
+                expected_return,
+                risk
+            ))
+
+            connection.commit()
+            cursor.close()
+            connection.close()
+
+            break
+
+    return redirect(url_for('dashboard'))"""
+---
+@app.route('/recommendation')
+def recommendation():
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT * FROM user_financial_profile
+        WHERE user_id=%s
+        ORDER BY id DESC LIMIT 1
+    """, (session['user_id'],))
+
+    profile = cursor.fetchone()
+    cursor.close()
+    connection.close()
+
+    if not profile:
+        return redirect(url_for('financial_profile'))
+
+    income = float(profile['monthly_income'])
+    savings = float(profile['monthly_savings'])
+    risk = profile['risk_level']
+    duration = int(profile['duration_years'])
+
+    savings_ratio = savings / income
+
+    universe = get_investment_universe()
+
+    ranked = []
+
+    for asset in universe:
+        score = 0
+
+        # Risk scoring
+        if asset["risk"] == risk:
+            score += 40
+        elif risk == "High":
+            score += 30
+        elif risk == "Medium":
+            score += 20
+        else:
+            score += 10
+
+        # Duration scoring
+        for strategy in asset["strategies"]:
+            if duration >= strategy["min_duration"]:
+                score += 30
+                selected_strategy = strategy
+                break
+            else:
+                selected_strategy = asset["strategies"][0]
+
+        # Savings scoring
+        if savings_ratio >= 0.3:
+            score += 20
+        elif savings_ratio >= 0.2:
+            score += 15
+        else:
+            score += 10
+
+        asset_copy = asset.copy()
+        asset_copy["score"] = score
+        asset_copy["strategy"] = selected_strategy
+        ranked.append(asset_copy)
+
+    ranked = sorted(ranked, key=lambda x: x["score"], reverse=True)
+
+    top_3 = ranked[:3]
+
+    return render_template("recommendation.html", plans=top_3)
+
+
+    <script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    // Animate progress bars
+    const bars = document.querySelectorAll(".progress-bar");
+    bars.forEach(bar => {
+        const score = bar.getAttribute("data-score");
+        setTimeout(() => {
+            bar.style.width = score + "%";
+        }, 300);
+    });
+
+    const plans = JSON.parse(
+        document.getElementById("plan-data").textContent
+    );
+
+    function riskToNumber(risk) {
+        if (risk.toLowerCase() === "low") return 1;
+        if (risk.toLowerCase() === "medium") return 2;
+        if (risk.toLowerCase() === "high") return 3;
+        return 0;
+    }
+
+    const labels = plans.map(plan => plan.name);
+    const returns = plans.map(plan =>
+        parseFloat(plan.strategy.expected_return.replace('%',''))
+    );
+    const risks = plans.map(plan =>
+        riskToNumber(plan.risk)
+    );
+
+    const ctx = document.getElementById("comparisonChart");
+    const canvasContext = ctx.getContext("2d");
+
+    // Premium gradients
+    const gradientReturn = canvasContext.createLinearGradient(0, 0, 0, 400);
+    gradientReturn.addColorStop(0, "#3b82f6");   // premium blue
+    gradientReturn.addColorStop(1, "#1e3a8a");   // deep navy
+
+    const gradientRisk = canvasContext.createLinearGradient(0, 0, 0, 400);
+    gradientRisk.addColorStop(0, "#f59e0b");     // gold tone
+    gradientRisk.addColorStop(1, "#b45309");     // bronze
+
+    let chartCreated = false;
+
+    function createChart() {
+        if (chartCreated) return;
+
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: "Expected Return (%)",
+                        data: returns,
+                        backgroundColor: gradientReturn,
+                        borderRadius: 6,
+                        barThickness: 38
+                    },
+                    {
+                        label: "Risk Level (1=Low, 3=High)",
+                        data: risks,
+                        backgroundColor: gradientRisk,
+                        borderRadius: 6,
+                        barThickness: 38
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                animation: {
+                    duration: 1400,
+                    easing: "easeOutCubic"
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: "white",
+                            font: { size: 13 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: "#1f2937",
+                        titleColor: "#fff",
+                        bodyColor: "#fff",
+                        callbacks: {
+                            label: function(context) {
+                                if(context.datasetIndex === 0){
+                                    return context.parsed.y + "% Expected Return";
+                                } else {
+                                    return "Risk Level: " + context.parsed.y;
+                                }
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: "white" },
+                        grid: { color: "rgba(255,255,255,0.05)" }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: "white" },
+                        grid: { color: "rgba(255,255,255,0.08)" }
+                    }
+                }
+            }
+        });
+
+        chartCreated = true;
+    }
+
+    // Scroll animation trigger
+    const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+            createChart();
+        }
+    }, { threshold: 0.4 });
+
+    observer.observe(ctx);
+
+});
+</script>
+<p class="text-center text-light mb-5">
+Use our smart financial calculators to estimate your investments, withdrawals, and loan payments.
+Select a calculator below to begin.
+</p>
+
+if(type=="sip"){
+
+document.getElementById("calcTitle").innerHTML="SIP Calculator"
+
+document.getElementById("calcInputs").innerHTML=`
+
+<input id="amount" type="number" placeholder="Monthly Investment" class="form-control mb-2">
+
+<input id="rate" type="number" placeholder="Expected Return (%)" class="form-control mb-2">
+
+<input id="years" type="number" placeholder="Investment Years" class="form-control">
+
+`
+
+}
+
+if(type=="swp"){
+
+document.getElementById("calcTitle").innerHTML="SWP Calculator"
+
+document.getElementById("calcInputs").innerHTML=`
+
+<input id="amount" type="number" placeholder="Total Investment" class="form-control mb-2">
+
+<input id="withdraw" type="number" placeholder="Monthly Withdrawal" class="form-control mb-2">
+
+<input id="rate" type="number" placeholder="Expected Return (%)" class="form-control">
+
+`
+
+}
+
+if(type=="fd"){
+
+document.getElementById("calcTitle").innerHTML="FD Calculator"
+
+document.getElementById("calcInputs").innerHTML=`
+
+<input id="amount" type="number" placeholder="Investment Amount" class="form-control mb-2">
+
+<input id="rate" type="number" placeholder="Interest Rate (%)" class="form-control mb-2">
+
+<input id="years" type="number" placeholder="Years" class="form-control">
+
+`
+
+}
+
+if(type=="loan"){
+
+document.getElementById("calcTitle").innerHTML="Loan EMI Calculator"
+
+document.getElementById("calcInputs").innerHTML=`
+
+<input id="amount" type="number" placeholder="Loan Amount" class="form-control mb-2">
+
+<input id="rate" type="number" placeholder="Interest Rate (%)" class="form-control mb-2">
+
+<input id="years" type="number" placeholder="Loan Tenure (Years)" class="form-control">
+
+`
+
+}

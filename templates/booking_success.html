@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+:root {
+  --bg:     #0b1a24;
+  --bg2:    #0d1f2b;
+  --bg3:    #0f2435;
+  --accent: #00ffae;
+  --a2:     #00c3ff;
+  --text:   #e2e8f0;
+  --muted:  #7a9bb0;
+  --dim:    #4a6070;
+  --gold:   #ffd700;
+}
+
+.success-page {
+  min-height: 100vh;
+  padding: 80px 24px;
+  font-family: 'Poppins', sans-serif;
+  color: var(--text);
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.success-grid-bg {
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,174,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,174,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gmv 22s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+@keyframes gmv { to { background-position: 60px 60px; } }
+
+.success-glow1 {
+  position: fixed; width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(0,255,174,0.07) 0%, transparent 70%);
+  top: -250px; right: -250px;
+  pointer-events: none; z-index: 0;
+  animation: gbl 12s ease-in-out infinite;
+}
+.success-glow2 {
+  position: fixed; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,195,255,0.05) 0%, transparent 70%);
+  bottom: -150px; left: -150px;
+  pointer-events: none; z-index: 0;
+  animation: gbl 14s ease-in-out infinite reverse;
+}
+@keyframes gbl {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.07) translateY(20px); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.6); }
+  70%  { transform: scale(1.1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ringPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(0,255,174,0.4); }
+  70%  { box-shadow: 0 0 0 22px rgba(0,255,174,0); }
+  100% { box-shadow: 0 0 0 0 rgba(0,255,174,0); }
+}
+
+.success-inner {
+  position: relative; z-index: 1;
+  max-width: 520px; width: 100%;
+}
+
+/* ── success icon ── */
+.success-icon-wrap {
+  display: flex; justify-content: center;
+  margin-bottom: 28px;
+  animation: fadeUp .5s ease both;
+}
+
+.success-icon-ring {
+  width: 90px; height: 90px; border-radius: 50%;
+  background: rgba(0,255,174,0.1);
+  border: 2px solid rgba(0,255,174,0.3);
+  display: flex; align-items: center; justify-content: center;
+  animation: ringPulse 2s ease 0.6s infinite;
+}
+
+.success-icon {
+  width: 66px; height: 66px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; color: #0b1a24;
+  animation: popIn .55s cubic-bezier(.34,1.56,.64,1) both .1s;
+}
+
+/* ── heading ── */
+.success-heading {
+  text-align: center; margin-bottom: 32px;
+  animation: fadeUp .6s ease both .15s;
+}
+
+.success-heading h2 {
+  font-size: 28px; font-weight: 800; color: #fff;
+  margin-bottom: 8px; line-height: 1.2;
+}
+
+.success-heading h2 span {
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.success-heading p {
+  font-size: 14px; color: var(--muted); line-height: 1.6;
+}
+
+/* ── details card ── */
+.success-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 24px;
+  animation: fadeUp .6s ease both .2s;
+  position: relative;
+}
+
+.success-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--a2));
+}
+
+.success-card-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-size: 12px; font-weight: 700;
+  color: var(--dim); text-transform: uppercase; letter-spacing: 1.2px;
+  display: flex; align-items: center; gap: 8px;
+}
+.success-card-header i { color: var(--accent); }
+
+.success-detail-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.success-detail-row:last-child { border-bottom: none; }
+
+.success-detail-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; color: var(--dim);
+  text-transform: uppercase; letter-spacing: .8px;
+}
+.success-detail-label i { font-size: 12px; width: 16px; text-align: center; }
+
+.success-detail-value {
+  font-size: 14px; font-weight: 600; color: var(--text);
+  font-family: 'Space Mono', monospace;
+}
+
+/* mode badge */
+.mode-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  font-family: 'Poppins', sans-serif;
+}
+.mode-badge.video {
+  background: rgba(0,195,255,0.1); color: var(--a2);
+  border: 1px solid rgba(0,195,255,0.2);
+}
+.mode-badge.phone {
+  background: rgba(0,255,174,0.1); color: var(--accent);
+  border: 1px solid rgba(0,255,174,0.2);
+}
+
+/* ── info note ── */
+.success-note {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: rgba(255,193,7,0.06);
+  border: 1px solid rgba(255,193,7,0.15);
+  border-radius: 12px; padding: 14px 18px;
+  margin-bottom: 28px;
+  font-size: 12.5px; color: var(--muted); line-height: 1.65;
+  animation: fadeUp .6s ease both .25s;
+}
+.success-note i { color: #ffc107; font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+
+/* ── actions ── */
+.success-actions {
+  display: flex; gap: 12px; flex-wrap: wrap;
+  animation: fadeUp .6s ease both .3s;
+}
+
+.btn-si-primary {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  color: #0b1a24; border: none;
+  padding: 13px 20px; border-radius: 12px;
+  font-size: 14px; font-weight: 700;
+  font-family: 'Poppins', sans-serif;
+  text-decoration: none; cursor: pointer;
+  transition: all .3s;
+}
+.btn-si-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(0,255,174,0.3);
+  color: #0b1a24;
+}
+
+.btn-si-outline {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: transparent; color: var(--muted);
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 12px 20px; border-radius: 12px;
+  font-size: 14px; font-weight: 500;
+  font-family: 'Poppins', sans-serif;
+  text-decoration: none; cursor: pointer;
+  transition: all .25s;
+}
+.btn-si-outline:hover {
+  border-color: rgba(0,255,174,0.3);
+  color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .success-actions { flex-direction: column; }
+  .success-heading h2 { font-size: 22px; }
+}
+</style>
+
+<div class="success-page">
+  <div class="success-grid-bg"></div>
+  <div class="success-glow1"></div>
+  <div class="success-glow2"></div>
+
+  <div class="success-inner">
+
+    <!-- Success Icon -->
+    <div class="success-icon-wrap">
+      <div class="success-icon-ring">
+        <div class="success-icon">
+          <i class="fa-solid fa-check"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Heading -->
+    <div class="success-heading">
+      <h2>Booking <span>Confirmed!</span></h2>
+      <p>Your consultation has been scheduled. You can view or manage it from your dashboard anytime.</p>
+    </div>
+
+    <!-- Details Card -->
+    <div class="success-card">
+      <div class="success-card-header">
+        <i class="fa-solid fa-calendar-check"></i> Appointment Details
+      </div>
+
+      <div class="success-detail-row">
+        <div class="success-detail-label">
+          <i class="fa-solid fa-user-tie"></i> Advisor
+        </div>
+        <div class="success-detail-value">{{ advisor_name }}</div>
+      </div>
+
+      <div class="success-detail-row">
+        <div class="success-detail-label">
+          <i class="fa-regular fa-calendar"></i> Date
+        </div>
+        <div class="success-detail-value">{{ booking_date }}</div>
+      </div>
+
+      <div class="success-detail-row">
+        <div class="success-detail-label">
+          <i class="fa-regular fa-clock"></i> Time
+        </div>
+        <div class="success-detail-value">{{ booking_time }}</div>
+      </div>
+
+      <div class="success-detail-row">
+        <div class="success-detail-label">
+          <i class="fa-solid fa-signal"></i> Mode
+        </div>
+        <div class="success-detail-value">
+          {% if mode == "Video Call" %}
+          <span class="mode-badge video"><i class="fa-solid fa-video"></i> Video Call</span>
+          {% else %}
+          <span class="mode-badge phone"><i class="fa-solid fa-phone"></i> Phone Call</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Note -->
+    <div class="success-note">
+      <i class="fa-solid fa-circle-info"></i>
+      <span>A reminder will appear on your dashboard before the session. You can reschedule or cancel this booking at any time from the Dashboard.</span>
+    </div>
+
+    <!-- Actions -->
+    <div class="success-actions">
+      <a href="/dashboard" class="btn-si-primary">
+        <i class="fa-solid fa-chart-line"></i> Go to Dashboard
+      </a>
+      <a href="{{ url_for('advisor_list') }}" class="btn-si-outline">
+        <i class="fa-solid fa-user-tie"></i> View Advisors
+      </a>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login – SmartInvest</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #0b1a24;
+  --bg2:     #0d1f2b;
+  --bg3:     #0f2435;
+  --accent:  #00ffae;
+  --accent2: #00c3ff;
+  --text:    #e2e8f0;
+  --muted:   #7a9bb0;
+  --dim:     #4a6070;
+  --danger:  #ff6b6b;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* animated grid */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,174,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,174,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridShift 20s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes gridShift {
+  0%   { background-position: 0 0; }
+  100% { background-position: 60px 60px; }
+}
+
+/* glow blobs */
+.glow-1 {
+  position: fixed;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,255,174,0.07) 0%, transparent 70%);
+  top: -180px; left: -180px;
+  pointer-events: none;
+  z-index: 0;
+  animation: blob 9s ease-in-out infinite;
+}
+
+.glow-2 {
+  position: fixed;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,195,255,0.06) 0%, transparent 70%);
+  bottom: -120px; right: -120px;
+  pointer-events: none;
+  z-index: 0;
+  animation: blob 11s ease-in-out infinite reverse;
+}
+
+@keyframes blob {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50%       { transform: scale(1.05) translateY(24px); }
+}
+
+/* card */
+.auth-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg3);
+  border: 1px solid rgba(0,255,174,0.1);
+  border-radius: 24px;
+  padding: 44px 40px;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 60px rgba(0,255,174,0.03);
+  animation: fadeUp 0.6s ease both;
+  margin: 20px;
+}
+
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* logo */
+.auth-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 28px;
+  text-decoration: none;
+}
+
+.auth-logo-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0b1a24;
+  flex-shrink: 0;
+}
+
+.auth-logo-text {
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.auth-logo-text span { color: var(--accent); }
+
+/* heading */
+.auth-heading {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.auth-heading h2 {
+  font-size: 19px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 5px;
+}
+
+.auth-heading p {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.auth-heading p a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.auth-heading p a:hover { text-decoration: underline; }
+
+/* flash */
+.flash-msg {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.flash-msg.error   { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.22); color: var(--danger); }
+.flash-msg.success { background: rgba(0,255,174,0.08);  border: 1px solid rgba(0,255,174,0.2);    color: var(--accent); }
+
+/* fields */
+.field-group { margin-bottom: 18px; }
+
+.field-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+}
+
+.field-wrap { position: relative; }
+
+.field-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--dim);
+  font-size: 13px;
+  pointer-events: none;
+  transition: color 0.2s;
+}
+
+.field-wrap:focus-within .field-icon { color: var(--accent); }
+
+.field-wrap input {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 12px 14px 12px 42px;
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+  color: var(--text);
+  outline: none;
+  transition: all 0.25s;
+}
+
+.field-wrap input::placeholder { color: var(--dim); }
+
+.field-wrap input:focus {
+  border-color: rgba(0,255,174,0.35);
+  background: rgba(0,255,174,0.03);
+  box-shadow: 0 0 0 3px rgba(0,255,174,0.06);
+}
+
+.toggle-pw {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--dim);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.toggle-pw:hover { color: var(--accent); }
+
+/* row */
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.custom-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--muted);
+  user-select: none;
+}
+
+.custom-check input { display: none; }
+
+.check-box {
+  width: 16px; height: 16px;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: #0b1a24;
+  flex-shrink: 0;
+  transition: 0.2s;
+}
+
+.custom-check input:checked ~ .check-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.custom-check input:checked ~ .check-box::after { content: '✓'; }
+
+.forgot-link { font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 500; }
+.forgot-link:hover { text-decoration: underline; }
+
+/* submit */
+.btn-submit {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Poppins', sans-serif;
+  color: #0b1a24;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.btn-submit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.14);
+  opacity: 0;
+  transition: 0.3s;
+}
+
+.btn-submit:hover::before { opacity: 1; }
+.btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,255,174,0.28); }
+.btn-submit:active { transform: translateY(0); }
+
+.btn-submit.loading { pointer-events: none; opacity: 0.8; }
+.btn-submit.loading .btn-text { display: none; }
+.btn-submit .spinner {
+  display: none;
+  width: 18px; height: 18px;
+  border: 2px solid rgba(11,26,36,0.25);
+  border-top-color: #0b1a24;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.btn-submit.loading .spinner { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* back */
+.back-home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 22px;
+  font-size: 13px;
+  color: var(--dim);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.back-home:hover { color: var(--muted); }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-thumb { background: rgba(0,255,174,0.3); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="glow-1"></div>
+<div class="glow-2"></div>
+
+<div class="auth-card">
+
+  <a href="/" class="auth-logo">
+    <div class="auth-logo-icon">S</div>
+    <span class="auth-logo-text">Smart<span>Invest</span></span>
+  </a>
+
+  <div class="auth-heading">
+    <h2>Welcome back</h2>
+    <p>Don't have an account? <a href="/register">Create one free</a></p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash-msg {{ category }}">
+          <i class="fa-solid {% if category == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" id="loginForm">
+
+    <div class="field-group">
+      <label class="field-label">Email Address</label>
+      <div class="field-wrap">
+        <input type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+        <i class="fa-regular fa-envelope field-icon"></i>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Password</label>
+      <div class="field-wrap">
+        <input type="password" name="password" id="pwField" placeholder="Enter your password" required autocomplete="current-password">
+        <i class="fa-solid fa-lock field-icon"></i>
+        <button type="button" class="toggle-pw" onclick="togglePw('pwField', this)">
+          <i class="fa-regular fa-eye"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <label class="custom-check">
+        <input type="checkbox" name="remember">
+        <span class="check-box"></span>
+        Remember me
+      </label>
+      <a href="#" class="forgot-link">Forgot password?</a>
+    </div>
+
+    <button type="submit" class="btn-submit" id="loginBtn">
+      <span class="btn-text"><i class="fa-solid fa-right-to-bracket"></i> Sign In</span>
+      <div class="spinner"></div>
+    </button>
+
+  </form>
+
+  <a href="/" class="back-home">
+    <i class="fa-solid fa-arrow-left"></i> Back to Home
+  </a>
+
+</div>
+
+<script>
+function togglePw(id, btn) {
+  const f = document.getElementById(id);
+  const i = btn.querySelector('i');
+  if (f.type === 'password') { f.type = 'text'; i.classList.replace('fa-eye','fa-eye-slash'); }
+  else { f.type = 'password'; i.classList.replace('fa-eye-slash','fa-eye'); }
+}
+document.getElementById('loginForm').addEventListener('submit', function() {
+  document.getElementById('loginBtn').classList.add('loading');
+});
+</script>
+
+</body>
+</html>

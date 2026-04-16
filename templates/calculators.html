@@ -1,0 +1,899 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+  --bg:     #0b1a24;
+  --bg2:    #0d1f2b;
+  --bg3:    #0f2435;
+  --accent: #00ffae;
+  --a2:     #00c3ff;
+  --text:   #e2e8f0;
+  --muted:  #7a9bb0;
+  --dim:    #4a6070;
+  --gold:   #ffd700;
+  --red:    #ff6b6b;
+}
+
+/* ── page ── */
+.calc-page {
+  min-height: 100vh;
+  padding: 52px 24px 80px;
+  font-family: 'Poppins', sans-serif;
+  color: var(--text);
+  position: relative;
+}
+
+.calc-grid {
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,174,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,174,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gmv 22s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+@keyframes gmv { to { background-position: 60px 60px; } }
+
+.calc-glow1 {
+  position: fixed; width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,255,174,0.05) 0%, transparent 70%);
+  top: -200px; right: -200px;
+  pointer-events: none; z-index: 0;
+  animation: gb 12s ease-in-out infinite;
+}
+.calc-glow2 {
+  position: fixed; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,195,255,0.04) 0%, transparent 70%);
+  bottom: -150px; left: -150px;
+  pointer-events: none; z-index: 0;
+  animation: gb 14s ease-in-out infinite reverse;
+}
+@keyframes gb {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.07) translateY(22px); }
+}
+
+.calc-inner {
+  position: relative; z-index: 1;
+  max-width: 1160px; margin: 0 auto;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── header ── */
+.calc-header {
+  text-align: center; margin-bottom: 52px;
+  animation: fadeUp .6s ease both;
+}
+
+.calc-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,255,174,0.08); border: 1px solid rgba(0,255,174,0.22);
+  color: var(--accent); font-size: 11px; font-weight: 600;
+  padding: 6px 16px; border-radius: 30px;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 18px;
+}
+
+.pulse-dot {
+  width: 6px; height: 6px; background: var(--accent); border-radius: 50%;
+  animation: pd 2s ease infinite;
+}
+@keyframes pd {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%     { opacity:0.4; transform:scale(1.6); }
+}
+
+.calc-header h1 {
+  font-size: 34px; font-weight: 800; color: #fff;
+  margin-bottom: 10px; line-height: 1.2;
+}
+
+.calc-header h1 span {
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.calc-header p { font-size: 14.5px; color: var(--muted); }
+
+/* ── calculator type selector ── */
+.calc-selector {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 16px; margin-bottom: 40px;
+  animation: fadeUp .6s ease both .1s;
+}
+
+.calc-type-btn {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 18px; padding: 24px 16px;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 12px;
+  cursor: pointer; transition: all .3s;
+  position: relative; overflow: hidden;
+}
+
+.calc-type-btn::before {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 3px; opacity: 0; transition: opacity .3s;
+}
+
+.calc-type-btn:hover {
+  border-color: rgba(0,255,174,0.22);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+}
+
+.calc-type-btn:hover::before { opacity: 1; }
+
+.calc-type-btn.active {
+  border-color: var(--accent);
+  background: rgba(0,255,174,0.07);
+  box-shadow: 0 0 0 2px rgba(0,255,174,0.12), 0 16px 40px rgba(0,0,0,0.3);
+}
+
+.calc-type-btn.active::before { opacity: 1; }
+
+.ctb-icon {
+  width: 54px; height: 54px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; transition: transform .3s;
+}
+
+.calc-type-btn:hover .ctb-icon,
+.calc-type-btn.active .ctb-icon { transform: scale(1.1) rotate(-5deg); }
+
+.ctb-name {
+  font-size: 14px; font-weight: 700; color: #fff;
+}
+
+.ctb-desc {
+  font-size: 11.5px; color: var(--dim); text-align: center; line-height: 1.4;
+}
+
+/* ── main calc area ── */
+.calc-area {
+  display: none; opacity: 0; transform: translateY(14px);
+  transition: opacity .4s ease, transform .4s ease;
+}
+
+.calc-area.open {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+  opacity: 1; transform: translateY(0);
+}
+
+/* ── input panel ── */
+.input-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 22px; padding: 32px;
+  position: relative; overflow: hidden;
+  height: fit-content;
+}
+
+.input-card::before {
+  content: ''; position: absolute; top:0; left:0; right:0;
+  height: 3px; border-radius: 22px 22px 0 0;
+  background: linear-gradient(90deg, var(--accent), var(--a2));
+}
+
+.input-card-header {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 28px;
+}
+
+.input-card-icon {
+  width: 44px; height: 44px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px;
+}
+
+.input-card-title { font-size: 18px; font-weight: 800; color: #fff; }
+.input-card-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* field */
+.field-group { margin-bottom: 18px; }
+
+.field-label {
+  display: block; font-size: 11.5px; font-weight: 600;
+  color: var(--muted); text-transform: uppercase;
+  letter-spacing: .8px; margin-bottom: 8px;
+}
+
+.field-wrap { position: relative; }
+
+.field-icon {
+  position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--dim); font-size: 13px;
+  pointer-events: none; transition: color .2s;
+}
+
+.field-wrap:focus-within .field-icon { color: var(--accent); }
+
+.field-wrap input {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 12px 14px 12px 42px;
+  font-size: 14px; font-family: 'Poppins', sans-serif;
+  color: var(--text); outline: none; transition: all .25s;
+}
+.field-wrap input::placeholder { color: var(--dim); }
+.field-wrap input:focus {
+  border-color: rgba(0,255,174,0.35);
+  background: rgba(0,255,174,0.03);
+  box-shadow: 0 0 0 3px rgba(0,255,174,0.06);
+}
+
+/* calc btn */
+.btn-calc {
+  width: 100%; margin-top: 8px; padding: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  border: none; border-radius: 13px;
+  font-size: 15px; font-weight: 700; font-family: 'Poppins',sans-serif;
+  color: #0b1a24; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  position: relative; overflow: hidden; transition: all .3s;
+}
+.btn-calc::before {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(255,255,255,0.14); opacity: 0; transition: .3s;
+}
+.btn-calc:hover::before { opacity: 1; }
+.btn-calc:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,255,174,0.28); }
+
+/* ── result panel ── */
+.result-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 22px; padding: 32px;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 24px;
+}
+
+.result-card::before {
+  content: ''; position: absolute; top:0; left:0; right:0;
+  height: 3px; border-radius: 22px 22px 0 0;
+  background: linear-gradient(90deg, var(--a2), var(--accent));
+}
+
+.result-card-header {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 16px; font-weight: 700; color: #fff;
+}
+.result-card-header i { color: var(--accent); }
+
+/* placeholder state */
+.result-placeholder {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 14px; padding: 40px 20px; text-align: center;
+  flex: 1;
+}
+
+.result-placeholder-icon {
+  width: 64px; height: 64px; border-radius: 18px;
+  background: rgba(0,255,174,0.08); border: 1px solid rgba(0,255,174,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+}
+
+.result-placeholder h4 { font-size: 16px; font-weight: 700; color: var(--muted); margin: 0; }
+.result-placeholder p  { font-size: 13px; color: var(--dim); margin: 0; }
+
+/* stat cards */
+.stat-row {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 14px;
+}
+
+.stat-box {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px; padding: 18px 16px;
+  transition: border-color .3s;
+}
+.stat-box:hover { border-color: rgba(0,255,174,0.15); }
+
+.stat-box .sb-lbl {
+  font-size: 11px; font-weight: 600; color: var(--dim);
+  text-transform: uppercase; letter-spacing: .9px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.stat-box .sb-lbl i { font-size: 11px; }
+
+.stat-box .sb-val {
+  font-size: 20px; font-weight: 800;
+  font-family: 'Space Mono', monospace;
+  color: #fff; line-height: 1.1;
+}
+
+.stat-box .sb-val.green { color: var(--accent); }
+.stat-box .sb-val.blue  { color: var(--a2); }
+.stat-box .sb-val.gold  { color: var(--gold); }
+.stat-box .sb-val.red   { color: var(--red); }
+
+/* insight banner */
+.insight-banner {
+  display: flex; align-items: flex-start; gap: 14px;
+  border-radius: 14px; padding: 16px 18px;
+}
+
+.insight-banner.green {
+  background: rgba(0,255,174,0.05); border: 1px solid rgba(0,255,174,0.15);
+}
+.insight-banner.blue {
+  background: rgba(0,195,255,0.05); border: 1px solid rgba(0,195,255,0.15);
+}
+.insight-banner.gold {
+  background: rgba(255,215,0,0.05); border: 1px solid rgba(255,215,0,0.15);
+}
+.insight-banner.red {
+  background: rgba(255,107,107,0.05); border: 1px solid rgba(255,107,107,0.15);
+}
+
+.ib-icon {
+  width: 40px; height: 40px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.ib-icon.green { background: rgba(0,255,174,0.12); }
+.ib-icon.blue  { background: rgba(0,195,255,0.12); }
+.ib-icon.gold  { background: rgba(255,215,0,0.12); }
+.ib-icon.red   { background: rgba(255,107,107,0.12); }
+
+.ib-text .ib-title { font-size: 13.5px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.ib-text .ib-sub   { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.ib-text .ib-sub strong { color: var(--text); font-family: 'Space Mono', monospace; }
+
+/* chart */
+.chart-section-title {
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .9px; color: var(--dim);
+  display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+}
+.chart-section-title i { color: var(--accent); font-size: 12px; }
+
+.chart-wrap { position: relative; width: 100%; height: 280px; }
+
+/* responsive */
+@media(max-width:1000px){
+  .calc-area.open { grid-template-columns: 1fr; }
+  .calc-selector  { grid-template-columns: repeat(2,1fr); }
+}
+@media(max-width:600px){
+  .calc-header h1 { font-size: 26px; }
+  .calc-selector  { grid-template-columns: repeat(2,1fr); }
+  .stat-row       { grid-template-columns: 1fr; }
+  .chart-wrap     { height: 240px; }
+}
+</style>
+
+<div class="calc-page">
+  <div class="calc-grid"></div>
+  <div class="calc-glow1"></div>
+  <div class="calc-glow2"></div>
+
+  <div class="calc-inner">
+
+    <!-- Header -->
+    <div class="calc-header">
+      <div class="calc-eyebrow"><div class="pulse-dot"></div> Smart Tools</div>
+      <h1>Financial <span>Calculators</span></h1>
+      <p>Estimate your SIP returns, FD maturity, loan EMI and withdrawal plans in seconds.</p>
+    </div>
+
+    <!-- Type selector -->
+    <div class="calc-selector">
+
+      <div class="calc-type-btn" id="btn-sip" onclick="openCalc('sip')">
+        <div class="ctb-icon" style="background:rgba(0,255,174,0.1);">
+          <i class="fa-solid fa-chart-line" style="color:var(--accent);"></i>
+        </div>
+        <div class="ctb-name">SIP</div>
+        <div class="ctb-desc">Systematic Investment Plan returns</div>
+        <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--a2));"></div>
+      </div>
+
+      <div class="calc-type-btn" id="btn-swp" onclick="openCalc('swp')">
+        <div class="ctb-icon" style="background:rgba(0,195,255,0.1);">
+          <i class="fa-solid fa-money-bill-transfer" style="color:var(--a2);"></i>
+        </div>
+        <div class="ctb-name">SWP</div>
+        <div class="ctb-desc">Systematic Withdrawal Plan balance</div>
+        <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--a2),#7b61ff);"></div>
+      </div>
+
+      <div class="calc-type-btn" id="btn-fd" onclick="openCalc('fd')">
+        <div class="ctb-icon" style="background:rgba(255,215,0,0.1);">
+          <i class="fa-solid fa-piggy-bank" style="color:var(--gold);"></i>
+        </div>
+        <div class="ctb-name">Fixed Deposit</div>
+        <div class="ctb-desc">FD maturity & interest earned</div>
+        <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),#ff9d00);"></div>
+      </div>
+
+      <div class="calc-type-btn" id="btn-loan" onclick="openCalc('loan')">
+        <div class="ctb-icon" style="background:rgba(255,107,107,0.1);">
+          <i class="fa-solid fa-hand-holding-dollar" style="color:var(--red);"></i>
+        </div>
+        <div class="ctb-name">Loan EMI</div>
+        <div class="ctb-desc">Monthly EMI & total interest</div>
+        <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),#ff9d6b);"></div>
+      </div>
+
+    </div>
+
+    <!-- Calc area -->
+    <div class="calc-area" id="calcArea">
+
+      <!-- Input panel -->
+      <div class="input-card">
+        <div class="input-card-header">
+          <div class="input-card-icon" id="inputIcon"></div>
+          <div>
+            <div class="input-card-title" id="inputTitle">Calculator</div>
+            <div class="input-card-sub"  id="inputSub">Fill in the fields below</div>
+          </div>
+        </div>
+        <div id="calcInputs"></div>
+        <button class="btn-calc" onclick="calculate()">
+          <i class="fa-solid fa-calculator"></i> Calculate Now
+        </button>
+      </div>
+
+      <!-- Result panel -->
+      <div class="result-card" id="resultPanel">
+        <div class="result-card-header">
+          <i class="fa-solid fa-chart-simple"></i> Results
+        </div>
+        <!-- placeholder shown before first calculation -->
+        <div class="result-placeholder" id="resultPlaceholder">
+          <div class="result-placeholder-icon">📊</div>
+          <h4>Awaiting Calculation</h4>
+          <p>Fill in the inputs on the left and click Calculate Now to see your results here.</p>
+        </div>
+        <!-- result content (hidden initially) -->
+        <div id="resultContent" style="display:none; display:flex; flex-direction:column; gap:20px;">
+          <div class="stat-row" id="statRow"></div>
+          <div id="insightBanner"></div>
+          <div>
+            <div class="chart-section-title" id="chartTitle">
+              <i class="fa-solid fa-chart-area"></i> Growth Chart
+            </div>
+            <div class="chart-wrap">
+              <canvas id="resultChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+var activeCalc = "";
+var chartInstance = null;
+
+/* ── open calculator ── */
+function openCalc(type) {
+  activeCalc = type;
+
+  /* mark active button */
+  ["sip","swp","fd","loan"].forEach(function(t) {
+    document.getElementById("btn-" + t).classList.toggle("active", t === type);
+  });
+
+  /* show area with animation */
+  var area = document.getElementById("calcArea");
+  area.style.display = "none";
+  area.classList.remove("open");
+  setTimeout(function() {
+    area.style.display = "grid";
+    setTimeout(function() { area.classList.add("open"); }, 10);
+  }, 10);
+
+  /* reset result */
+  document.getElementById("resultPlaceholder").style.display  = "flex";
+  document.getElementById("resultContent").style.display      = "none";
+
+  /* configs */
+  var configs = {
+    sip: {
+      title: "SIP Calculator",
+      sub:   "Systematic Investment Plan",
+      icon:  '<i class="fa-solid fa-chart-line" style="color:var(--accent);font-size:20px;"></i>',
+      iconBg: "rgba(0,255,174,0.1)",
+      fields: [
+        { id:"amount",  icon:"fa-indian-rupee-sign", label:"Monthly Investment (₹)", placeholder:"e.g. 10,000" },
+        { id:"rate",    icon:"fa-percent",            label:"Expected Return (%/yr)",  placeholder:"e.g. 12" },
+        { id:"years",   icon:"fa-hourglass-half",     label:"Investment Duration (Yrs)", placeholder:"e.g. 10" }
+      ]
+    },
+    swp: {
+      title: "SWP Calculator",
+      sub:   "Systematic Withdrawal Plan",
+      icon:  '<i class="fa-solid fa-money-bill-transfer" style="color:var(--a2);font-size:20px;"></i>',
+      iconBg: "rgba(0,195,255,0.1)",
+      fields: [
+        { id:"amount",   icon:"fa-indian-rupee-sign", label:"Total Investment (₹)",   placeholder:"e.g. 5,00,000" },
+        { id:"withdraw", icon:"fa-arrow-down",         label:"Monthly Withdrawal (₹)", placeholder:"e.g. 5,000" },
+        { id:"rate",     icon:"fa-percent",            label:"Expected Return (%/yr)", placeholder:"e.g. 8" },
+        { id:"years",    icon:"fa-hourglass-half",     label:"Duration (Years)",       placeholder:"e.g. 10" } 
+      ]
+    },
+    fd: {
+      title: "FD Calculator",
+      sub:   "Fixed Deposit Maturity",
+      icon:  '<i class="fa-solid fa-piggy-bank" style="color:var(--gold);font-size:20px;"></i>',
+      iconBg: "rgba(255,215,0,0.1)",
+      fields: [
+        { id:"amount", icon:"fa-indian-rupee-sign", label:"Investment Amount (₹)", placeholder:"e.g. 1,00,000" },
+        { id:"rate",   icon:"fa-percent",            label:"Interest Rate (%/yr)",  placeholder:"e.g. 7.5" },
+        { id:"years",  icon:"fa-hourglass-half",     label:"Tenure (Years)",        placeholder:"e.g. 5" }
+      ]
+    },
+    loan: {
+      title: "Loan EMI Calculator",
+      sub:   "Monthly EMI & Interest Breakup",
+      icon:  '<i class="fa-solid fa-hand-holding-dollar" style="color:var(--red);font-size:20px;"></i>',
+      iconBg: "rgba(255,107,107,0.1)",
+      fields: [
+        { id:"amount", icon:"fa-indian-rupee-sign", label:"Loan Amount (₹)",       placeholder:"e.g. 10,00,000" },
+        { id:"rate",   icon:"fa-percent",            label:"Interest Rate (%/yr)",  placeholder:"e.g. 8.5" },
+        { id:"years",  icon:"fa-hourglass-half",     label:"Loan Tenure (Years)",   placeholder:"e.g. 20" }
+      ]
+    }
+  };
+
+  var cfg = configs[type];
+
+  /* set icon */
+  var iconEl = document.getElementById("inputIcon");
+  iconEl.innerHTML  = cfg.icon;
+  iconEl.style.background = cfg.iconBg;
+
+  document.getElementById("inputTitle").textContent = cfg.title;
+  document.getElementById("inputSub").textContent   = cfg.sub;
+
+  /* build input fields */
+  var html = "";
+  cfg.fields.forEach(function(f) {
+    html += '<div class="field-group">'
+          + '<label class="field-label">' + f.label + '</label>'
+          + '<div class="field-wrap">'
+          + '<input type="number" id="' + f.id + '" placeholder="' + f.placeholder + '">'
+          + '<i class="fa-solid ' + f.icon + ' field-icon"></i>'
+          + '</div></div>';
+  });
+  document.getElementById("calcInputs").innerHTML = html;
+}
+
+/* ── helpers ── */
+function fmt(n) {
+  /* format as ₹ with Indian locale */
+  return "₹" + Math.round(n).toLocaleString("en-IN");
+}
+
+function animateVal(el, target) {
+  var start = 0;
+  var duration = 900;
+  var startTime = null;
+  function step(ts) {
+    if (!startTime) startTime = ts;
+    var progress = Math.min((ts - startTime) / duration, 1);
+    var eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = fmt(eased * target);
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = fmt(target);
+  }
+  requestAnimationFrame(step);
+}
+
+function showStats(items) {
+  var colorMap = { green:"green", blue:"blue", gold:"gold", red:"red" };
+  var iconMap  = {
+    green: "fa-chart-line",
+    blue:  "fa-arrow-trend-up",
+    gold:  "fa-coins",
+    red:   "fa-circle-exclamation"
+  };
+  var html = "";
+  items.forEach(function(item, i) {
+    var cls  = item.color || "green";
+    var icon = item.icon  || iconMap[cls];
+    html += '<div class="stat-box">'
+          + '<div class="sb-lbl"><i class="fa-solid ' + icon + '"></i> ' + item.label + '</div>'
+          + '<div class="sb-val ' + cls + '" id="sv' + i + '">₹0</div>'
+          + '</div>';
+  });
+  document.getElementById("statRow").innerHTML = html;
+  items.forEach(function(item, i) {
+    animateVal(document.getElementById("sv" + i), item.value);
+  });
+}
+
+function showInsight(color, icon, title, sub) {
+  document.getElementById("insightBanner").innerHTML =
+    '<div class="insight-banner ' + color + '">'
+    + '<div class="ib-icon ' + color + '">' + icon + '</div>'
+    + '<div class="ib-text">'
+    + '<div class="ib-title">' + title + '</div>'
+    + '<div class="ib-sub">' + sub + '</div>'
+    + '</div></div>';
+}
+
+function showResult() {
+  document.getElementById("resultPlaceholder").style.display = "none";
+  document.getElementById("resultContent").style.display     = "flex";
+}
+
+/* ── chart ── */
+function drawChart(type, labels, datasets, chartTitleText) {
+  document.getElementById("chartTitle").innerHTML =
+    '<i class="fa-solid fa-chart-' + (type === "doughnut" ? "pie" : "area") + '"></i> ' + chartTitleText;
+
+  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+
+  var ctx = document.getElementById("resultChart").getContext("2d");
+
+  var baseOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: 1200, easing: "easeOutQuart" },
+    plugins: {
+      legend: {
+        position: type === "doughnut" ? "bottom" : "top",
+        labels: {
+          color: "#7a9bb0",
+          font: { size: 12, family: "Poppins", weight: "500" },
+          usePointStyle: true, pointStyleWidth: 12, padding: 20
+        }
+      },
+      tooltip: {
+        backgroundColor: "#0d1f2b",
+        titleColor: "#e2e8f0",
+        bodyColor: "#7a9bb0",
+        borderColor: "rgba(0,255,174,0.2)",
+        borderWidth: 1, padding: 14, cornerRadius: 10,
+        titleFont: { size: 13, family: "Poppins", weight: "700" },
+        bodyFont:  { size: 12, family: "Poppins" },
+        callbacks: {
+          label: function(ctx) {
+            return "  " + ctx.dataset.label + ": ₹" + Math.round(ctx.parsed.y || ctx.parsed).toLocaleString("en-IN");
+          }
+        }
+      }
+    }
+  };
+
+  if (type !== "doughnut") {
+    baseOptions.scales = {
+      x: {
+        ticks: { color: "#4a6070", font: { size: 11, family: "Poppins" }, padding: 8 },
+        grid:  { color: "rgba(255,255,255,0.04)" }, border: { display: false }
+      },
+      y: {
+        beginAtZero: true,
+        ticks: {
+          color: "#4a6070", font: { size: 11, family: "Poppins" }, padding: 10,
+          callback: function(v) {
+            return v >= 10000000 ? "₹" + (v/10000000).toFixed(1) + "Cr"
+                 : v >= 100000  ? "₹" + (v/100000).toFixed(0) + "L"
+                 : v >= 1000    ? "₹" + (v/1000).toFixed(0) + "K"
+                 : "₹" + v;
+          }
+        },
+        grid: { color: "rgba(255,255,255,0.05)" }, border: { display: false }
+      }
+    };
+    baseOptions.layout = { padding: { top: 8, bottom: 4, left: 4, right: 4 } };
+  }
+
+  /* doughnut tooltip override */
+  if (type === "doughnut") {
+    baseOptions.plugins.tooltip.callbacks.label = function(ctx) {
+      return "  " + ctx.label + ": ₹" + Math.round(ctx.parsed).toLocaleString("en-IN");
+    };
+  }
+
+  chartInstance = new Chart(ctx, {
+    type: type,
+    data: { labels: labels, datasets: datasets },
+    options: baseOptions
+  });
+}
+
+/* ── calculate ── */
+function calculate() {
+  var P        = parseFloat((document.getElementById("amount")   || {}).value) || 0;
+  var r        = parseFloat((document.getElementById("rate")     || {}).value) || 0;
+  var years    = parseFloat((document.getElementById("years")    || {}).value) || 0;
+  var withdraw = parseFloat((document.getElementById("withdraw") || {}).value) || 0;
+
+  if (!activeCalc) { alert("Please select a calculator first."); return; }
+
+  /* ── SIP ── */
+  if (activeCalc === "sip") {
+    if (P <= 0 || r <= 0 || years <= 0) { alert("Please fill all fields with positive values."); return; }
+
+    var monthly = P;
+    var months  = Math.round(years * 12);
+    var rm      = (r / 100) / 12;
+    var totalValue    = monthly * ((Math.pow(1 + rm, months) - 1) / rm) * (1 + rm);
+    var totalInvested = monthly * months;
+    var profit        = totalValue - totalInvested;
+
+    showStats([
+      { label:"Total Invested", value: totalInvested, color:"blue",  icon:"fa-coins" },
+      { label:"Total Value",    value: totalValue,    color:"green", icon:"fa-chart-line" },
+      { label:"Wealth Gained",  value: profit,        color:"gold",  icon:"fa-arrow-trend-up" }
+    ]);
+
+    var multiple = (totalValue / totalInvested).toFixed(2);
+    showInsight("green", "🚀",
+      "Your money grows " + multiple + "× in " + years + " years!",
+      "Investing <strong>" + fmt(monthly) + "</strong>/month at <strong>" + r + "%</strong> p.a. gives you <strong>" + fmt(totalValue) + "</strong>."
+    );
+
+    /* year-by-year data */
+    var chartLabels = [], chartVals = [], chartInv = [];
+    var bal = 0;
+    for (var yr = 1; yr <= years; yr++) {
+      for (var m = 0; m < 12; m++) bal = (bal + monthly) * (1 + rm);
+      chartLabels.push("Yr " + yr);
+      chartVals.push(Math.round(bal));
+      chartInv.push(Math.round(monthly * 12 * yr));
+    }
+
+    drawChart("line", chartLabels, [
+      { label:"Portfolio Value", data:chartVals, borderColor:"#00ffae", borderWidth:2.5,
+        backgroundColor:"rgba(0,255,174,0.08)", fill:true, tension:0.42,
+        pointRadius:3, pointBackgroundColor:"#00ffae", pointBorderColor:"#0f2435", pointBorderWidth:2 },
+      { label:"Amount Invested", data:chartInv, borderColor:"#00c3ff", borderWidth:2,
+        backgroundColor:"rgba(0,195,255,0.06)", fill:true, tension:0.42,
+        pointRadius:2, borderDash:[4,4] }
+    ], "SIP Growth Over Time");
+
+    showResult();
+    return;
+  }
+
+  /* ── FD ── */
+  if (activeCalc === "fd") {
+    if (P <= 0 || r <= 0 || years <= 0) { alert("Please fill all fields with positive values."); return; }
+
+    var rDec     = r / 100;
+    var maturity = P * Math.pow(1 + rDec, years);
+    var interest = maturity - P;
+
+    showStats([
+      { label:"Principal",       value: P,        color:"blue", icon:"fa-coins" },
+      { label:"Maturity Value",  value: maturity,  color:"green", icon:"fa-chart-line" },
+      { label:"Interest Earned", value: interest,  color:"gold",  icon:"fa-star" }
+    ]);
+
+    var pct = ((interest / P) * 100).toFixed(1);
+    showInsight("gold", "🏦",
+      "Your FD earns " + pct + "% total returns",
+      "Deposit <strong>" + fmt(P) + "</strong> for <strong>" + years + " years</strong> at <strong>" + r + "%</strong> → Maturity: <strong>" + fmt(maturity) + "</strong>"
+    );
+
+    /* year-by-year */
+    var fdLabels = [], fdVals = [];
+    for (var i = 1; i <= years; i++) {
+      fdLabels.push("Yr " + i);
+      fdVals.push(Math.round(P * Math.pow(1 + rDec, i)));
+    }
+
+    drawChart("line", fdLabels, [
+      { label:"FD Value", data:fdVals, borderColor:"#ffd700", borderWidth:2.5,
+        backgroundColor:"rgba(255,215,0,0.08)", fill:true, tension:0.42,
+        pointRadius:3, pointBackgroundColor:"#ffd700", pointBorderColor:"#0f2435", pointBorderWidth:2 }
+    ], "FD Growth Over Years");
+
+    showResult();
+    return;
+  }
+
+  /* ── LOAN ── */
+  if (activeCalc === "loan") {
+    if (P <= 0 || r <= 0 || years <= 0) { alert("Please fill all fields with positive values."); return; }
+
+    var n   = years * 12;
+    var rm2 = (r / 100) / 12;
+    var emi = (P * rm2 * Math.pow(1 + rm2, n)) / (Math.pow(1 + rm2, n) - 1);
+    var totalPay = emi * n;
+    var totalInt = totalPay - P;
+
+    showStats([
+      { label:"Monthly EMI",    value: emi,      color:"blue",  icon:"fa-calendar-check" },
+      { label:"Total Interest", value: totalInt, color:"red",   icon:"fa-circle-exclamation" },
+      { label:"Total Payment",  value: totalPay, color:"gold",  icon:"fa-receipt" }
+    ]);
+
+    var intPct = ((totalInt / P) * 100).toFixed(0);
+    showInsight("red", "💳",
+      "Interest is " + intPct + "% of your principal!",
+      "Loan <strong>" + fmt(P) + "</strong> at <strong>" + r + "%</strong> for <strong>" + years + " years</strong> → EMI <strong>" + fmt(emi) + "</strong>/month"
+    );
+
+    drawChart("doughnut", ["Principal", "Total Interest"], [{
+      label: "Breakdown",
+      data:  [Math.round(P), Math.round(totalInt)],
+      backgroundColor: ["rgba(0,195,255,0.85)", "rgba(255,107,107,0.85)"],
+      hoverBackgroundColor: ["#00c3ff", "#ff6b6b"],
+      borderColor: "#0f2435", borderWidth: 3,
+      hoverOffset: 10
+    }], "Principal vs Interest Breakup");
+
+    showResult();
+    return;
+  }
+
+  /* ── SWP ── */
+  if (activeCalc === "swp") {
+    if (P <= 0 || r <= 0 || withdraw <= 0) { alert("Please fill all fields with positive values."); return; }
+
+    var balance    = P;
+    var swpLabels  = [], swpBals = [];
+    var yearsToSim = years > 0 ? years : 10;
+    var rm3 = (r / 100) / 12;
+    var exhausted = false;
+
+    for (var yi = 1; yi <= yearsToSim; yi++) {
+      for (var mi = 0; mi < 12; mi++) {
+        balance = balance * (1 + rm3) - withdraw;
+        if (balance <= 0) { balance = 0; exhausted = true; break; }
+      }
+      swpLabels.push("Yr " + yi);
+      swpBals.push(Math.round(balance));
+      if (exhausted) break;
+    }
+
+    var totalWithdrawn = withdraw * swpLabels.length * 12;
+
+    showStats([
+      { label:"Initial Corpus",   value: P,              color:"blue", icon:"fa-coins" },
+      { label:"Total Withdrawn",  value: totalWithdrawn, color:"green", icon:"fa-arrow-down" },
+      { label:"Remaining Balance",value: balance,        color: balance > 0 ? "gold" : "red", icon:"fa-wallet" }
+    ]);
+
+    if (exhausted) {
+      showInsight("red", "⚠️",
+        "Corpus exhausted before years",
+        "At <strong>" + fmt(withdraw) + "</strong>/month withdrawal, your corpus runs out. Consider reducing withdrawal or increasing investment."
+      );
+    } else {
+      showInsight("green", "✅",
+        "Corpus sustains for years",
+        "Withdrawing <strong>" + fmt(withdraw) + "</strong>/month, you still have <strong>" + fmt(balance) + "</strong> remaining after years."
+      );
+    }
+
+    drawChart("line", swpLabels, [
+      { label:"Remaining Corpus", data:swpBals, borderColor:"#00c3ff", borderWidth:2.5,
+        backgroundColor:"rgba(0,195,255,0.08)", fill:true, tension:0.42,
+        pointRadius:3, pointBackgroundColor:"#00c3ff", pointBorderColor:"#0f2435", pointBorderWidth:2 }
+    ], "Corpus Balance Over Time");
+
+    showResult();
+    return;
+  }
+}
+</script>
+
+{% endblock %}

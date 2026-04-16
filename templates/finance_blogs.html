@@ -1,0 +1,595 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+:root {
+  --bg:     #0b1a24;
+  --bg2:    #0d1f2b;
+  --bg3:    #0f2435;
+  --accent: #00ffae;
+  --a2:     #00c3ff;
+  --text:   #e2e8f0;
+  --muted:  #7a9bb0;
+  --dim:    #4a6070;
+  --gold:   #ffd700;
+  --red:    #ff6b6b;
+  --purple: #7b61ff;
+}
+
+.fb-page {
+  min-height: 100vh;
+  padding: 52px 24px 80px;
+  font-family: 'Poppins', sans-serif;
+  color: var(--text);
+  position: relative;
+}
+
+/* grid + glows */
+.fb-grid {
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,174,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,174,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gmv 22s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+@keyframes gmv { to { background-position: 60px 60px; } }
+
+.fb-glow1 {
+  position: fixed; width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,195,255,0.05) 0%, transparent 70%);
+  top: -200px; left: -200px;
+  pointer-events: none; z-index: 0;
+  animation: gb 12s ease-in-out infinite;
+}
+.fb-glow2 {
+  position: fixed; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,255,174,0.04) 0%, transparent 70%);
+  bottom: -150px; right: -150px;
+  pointer-events: none; z-index: 0;
+  animation: gb 14s ease-in-out infinite reverse;
+}
+@keyframes gb {
+  0%,100% { transform: scale(1); }
+  50%     { transform: scale(1.07) translateY(20px); }
+}
+
+.fb-inner {
+  position: relative; z-index: 1;
+  max-width: 1200px; margin: 0 auto;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── header ── */
+.fb-header {
+  text-align: center; margin-bottom: 48px;
+  animation: fadeUp .6s ease both;
+}
+
+.fb-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,195,255,0.08); border: 1px solid rgba(0,195,255,0.22);
+  color: var(--a2); font-size: 11px; font-weight: 600;
+  padding: 6px 16px; border-radius: 30px;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;
+}
+
+.pulse-dot {
+  width: 6px; height: 6px; background: var(--a2); border-radius: 50%;
+  animation: pd 2s ease infinite;
+}
+@keyframes pd {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%     { opacity:.4; transform:scale(1.6); }
+}
+
+.fb-header h1 {
+  font-size: 34px; font-weight: 800; color: #fff;
+  margin-bottom: 10px; line-height: 1.2;
+}
+.fb-header h1 span {
+  background: linear-gradient(135deg, var(--a2), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.fb-header p { font-size: 14.5px; color: var(--muted); }
+
+/* ── toolbar ── */
+.fb-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap; margin-bottom: 36px;
+  animation: fadeUp .6s ease both .1s;
+}
+
+.fb-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.fb-tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 18px; border-radius: 20px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: 13px; font-weight: 600; color: var(--muted);
+  cursor: pointer; transition: all .25s;
+}
+.fb-tab:hover { color: var(--a2); border-color: rgba(0,195,255,0.22); }
+.fb-tab.active { background: rgba(0,195,255,0.1); border-color: rgba(0,195,255,0.3); color: var(--a2); }
+.fb-tab i { font-size: 12px; }
+
+.fb-search-wrap { position: relative; }
+.fb-search-wrap i {
+  position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--dim); font-size: 13px; pointer-events: none;
+}
+.fb-search-wrap input {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px; padding: 10px 14px 10px 40px;
+  font-size: 13.5px; font-family: 'Poppins',sans-serif;
+  color: var(--text); outline: none; width: 240px; transition: all .25s;
+}
+.fb-search-wrap input::placeholder { color: var(--dim); }
+.fb-search-wrap input:focus {
+  border-color: rgba(0,195,255,0.35);
+  background: rgba(0,195,255,0.03);
+  box-shadow: 0 0 0 3px rgba(0,195,255,0.06);
+  width: 280px;
+}
+
+/* results info */
+.results-info { font-size: 13px; color: var(--dim); margin-bottom: 28px; animation: fadeUp .6s ease both .15s; }
+.results-info span { color: var(--a2); font-weight: 700; font-family: 'Space Mono', monospace; }
+
+/* ── featured blog (horizontal card) ── */
+.fb-featured {
+  background: var(--bg3);
+  border: 1px solid rgba(0,195,255,0.1);
+  border-radius: 22px; overflow: hidden;
+  display: grid; grid-template-columns: 1.2fr 1fr;
+  margin-bottom: 32px; position: relative;
+  transition: all .35s;
+  animation: fadeUp .6s ease both .15s;
+}
+
+.fb-featured::before {
+  content: ''; position: absolute; top:0; left:0; right:0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--a2), var(--accent));
+}
+
+.fb-featured:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 50px rgba(0,0,0,.4);
+  border-color: rgba(0,195,255,0.2);
+}
+
+.fb-featured-img {
+  width: 100%; height: 320px; object-fit: cover; display: block;
+}
+
+.fb-featured-img-ph {
+  width: 100%; height: 320px;
+  display: flex; align-items: center; justify-content: center; font-size: 64px;
+}
+
+.fb-featured-body {
+  padding: 36px 32px;
+  display: flex; flex-direction: column; justify-content: center; gap: 14px;
+}
+
+.featured-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(0,195,255,0.1); border: 1px solid rgba(0,195,255,0.25);
+  color: var(--a2); font-size: 11px; font-weight: 700;
+  padding: 5px 12px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: .8px; width: fit-content;
+}
+
+.fb-featured-body h2 {
+  font-size: 22px; font-weight: 800; color: #fff; line-height: 1.35; margin: 0;
+}
+
+.fb-featured-body p {
+  font-size: 14px; color: var(--muted); line-height: 1.7; margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.fb-featured-meta {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+
+.meta-pill {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px; color: var(--dim);
+}
+.meta-pill i { font-size: 11px; }
+
+/* ── blog cards grid ── */
+.fb-grid-cards {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 20px;
+}
+
+.fb-card {
+  background: var(--bg3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 18px; overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: all .35s;
+}
+
+.fb-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0,195,255,0.15);
+  box-shadow: 0 20px 48px rgba(0,0,0,.4);
+}
+
+.fb-card-img {
+  width: 100%; height: 190px; object-fit: cover; display: block;
+}
+
+.fb-card-img-ph {
+  width: 100%; height: 190px;
+  display: flex; align-items: center; justify-content: center; font-size: 42px;
+}
+
+.fb-card-body {
+  padding: 20px; flex: 1; display: flex; flex-direction: column; gap: 10px;
+}
+
+/* category tag */
+.cat-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .8px; padding: 3px 10px; border-radius: 20px; width: fit-content;
+}
+.cat-green  { background:rgba(0,255,174,0.1);   color:var(--accent); }
+.cat-blue   { background:rgba(0,195,255,0.1);   color:var(--a2); }
+.cat-gold   { background:rgba(255,215,0,0.1);   color:var(--gold); }
+.cat-red    { background:rgba(255,107,107,0.1); color:var(--red); }
+.cat-purple { background:rgba(123,97,255,0.1);  color:var(--purple); }
+
+.fb-card-title {
+  font-size: 15px; font-weight: 700; color: #fff; line-height: 1.4; margin: 0;
+}
+
+.fb-card-excerpt {
+  font-size: 12.5px; color: var(--muted); line-height: 1.65;
+  margin: 0; flex: 1;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.fb-card-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.author-mini {
+  display: flex; align-items: center; gap: 8px;
+}
+
+.author-mini-avatar {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800; color: #0b1a24; flex-shrink: 0;
+}
+
+.author-mini-text .aname { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.author-mini-text .atime { font-size: 10.5px; color: var(--dim); }
+
+.btn-read {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--a2));
+  font-size: 12px; font-weight: 700; font-family: 'Poppins',sans-serif;
+  color: #0b1a24; text-decoration: none; transition: all .3s;
+}
+.btn-read:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,255,174,.25); color: #0b1a24; }
+
+/* empty state */
+.empty-state {
+  display: none; text-align: center; padding: 60px 20px;
+  grid-column: 1/-1;
+}
+.empty-state-icon {
+  width: 64px; height: 64px; border-radius: 18px;
+  background: rgba(0,195,255,0.08); border: 1px solid rgba(0,195,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; margin: 0 auto 16px;
+}
+.empty-state h4 { font-size: 16px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.empty-state p  { font-size: 13px; color: var(--dim); }
+
+/* back link */
+.btn-back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--muted); text-decoration: none; font-size: 13.5px;
+  font-weight: 600; margin-bottom: 32px; transition: color .2s;
+  animation: fadeUp .5s ease both;
+}
+.btn-back-link:hover { color: var(--a2); }
+
+@media(max-width:900px) {
+  .fb-featured { grid-template-columns: 1fr; }
+  .fb-featured-img, .fb-featured-img-ph { height: 220px; }
+  .fb-grid-cards { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width:600px) {
+  .fb-header h1 { font-size: 26px; }
+  .fb-grid-cards { grid-template-columns: 1fr; }
+  .fb-toolbar { flex-direction: column; align-items: flex-start; }
+  .fb-search-wrap input { width: 100%; }
+  .fb-search-wrap input:focus { width: 100%; }
+}
+</style>
+
+<div class="fb-page">
+  <div class="fb-grid"></div>
+  <div class="fb-glow1"></div>
+  <div class="fb-glow2"></div>
+
+  <div class="fb-inner">
+
+    <!-- Back -->
+    <a href="/finance_hub" class="btn-back-link">
+      <i class="fa-solid fa-arrow-left"></i> Back to Finance Hub
+    </a>
+
+    <!-- Header -->
+    <div class="fb-header">
+      <div class="fb-eyebrow"><div class="pulse-dot"></div> Expert Insights</div>
+      <h1>Finance <span>Blogs</span></h1>
+      <p>In-depth guides, strategies and expert perspectives on investing and wealth building.</p>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="fb-toolbar">
+      <div class="fb-tabs">
+        <div class="fb-tab active" onclick="filterBlogs(this,'all')">
+          <i class="fa-solid fa-border-all"></i> All
+        </div>
+        <div class="fb-tab" onclick="filterBlogs(this,'strategy')">
+          <i class="fa-solid fa-chess"></i> Strategy
+        </div>
+        <div class="fb-tab" onclick="filterBlogs(this,'beginners')">
+          <i class="fa-solid fa-seedling"></i> Beginners
+        </div>
+        <div class="fb-tab" onclick="filterBlogs(this,'portfolio')">
+          <i class="fa-solid fa-chart-pie"></i> Portfolio
+        </div>
+        <div class="fb-tab" onclick="filterBlogs(this,'mutual-funds')">
+          <i class="fa-solid fa-layer-group"></i> Mutual Funds
+        </div>
+      </div>
+      <div class="fb-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="blogSearch" placeholder="Search blogs…" onkeyup="searchBlogs()">
+      </div>
+    </div>
+
+    <!-- Results info -->
+    <div class="results-info">
+      Showing <span id="countSpan">{{ blogs | length if blogs else '3' }}</span> blogs
+    </div>
+
+    <!-- ── If blogs from Flask ── -->
+    {% if blogs %}
+
+      <!-- Featured: first blog -->
+      {% set fb = blogs[0] %}
+      <div class="fb-featured blog-item" data-cat="{{ fb.category | lower | replace(' ','-') }}">
+        <img src="/static/blog_images/{{ fb.image }}" class="fb-featured-img"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="fb-featured-img-ph" style="display:none;background:rgba(0,195,255,0.05);">✍️</div>
+        <div class="fb-featured-body">
+          <div class="featured-tag"><i class="fa-solid fa-star"></i> Featured Blog</div>
+          <h2>{{ fb.title }}</h2>
+          <p>{{ fb.summary }}</p>
+          <div class="fb-featured-meta">
+            <div class="meta-pill"><i class="fa-solid fa-tag"></i> {{ fb.category }}</div>
+            <div class="meta-pill"><i class="fa-regular fa-clock"></i> {{ fb.read_time }}</div>
+            <div class="meta-pill"><i class="fa-solid fa-user"></i> SmartInvest</div>
+          </div>
+          <div style="margin-top:4px;">
+            <a href="/blog/{{ fb.id }}" class="btn-read" style="font-size:13.5px;padding:11px 22px;">
+              <i class="fa-solid fa-arrow-right"></i> Read Full Blog
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Remaining blogs grid -->
+      <div class="fb-grid-cards" id="blogsGrid">
+        {% for blog in blogs[1:] %}
+        <div class="fb-card blog-item" data-cat="{{ blog.category | lower | replace(' ','-') }}">
+          <img src="/static/blog_images/{{ blog.image }}" class="fb-card-img"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="fb-card-img-ph" style="display:none;background:rgba(0,195,255,0.05);">📝</div>
+          <div class="fb-card-body">
+            <div class="cat-tag cat-blue">
+              <i class="fa-solid fa-circle" style="font-size:6px;"></i> {{ blog.category }}
+            </div>
+            <h5 class="fb-card-title">{{ blog.title }}</h5>
+            <p class="fb-card-excerpt">{{ blog.summary }}</p>
+            <div class="fb-card-footer">
+              <div class="author-mini">
+                <div class="author-mini-avatar">SI</div>
+                <div class="author-mini-text">
+                  <div class="aname">SmartInvest</div>
+                  <div class="atime">{{ blog.read_time }}</div>
+                </div>
+              </div>
+              <a href="/blog/{{ blog.id }}" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+
+        <div class="empty-state" id="emptyState">
+          <div class="empty-state-icon">🔍</div>
+          <h4>No blogs found</h4>
+          <p>Try a different search term or category filter.</p>
+        </div>
+      </div>
+
+    {% else %}
+
+      <!-- Static fallback when no Flask data -->
+      <div class="fb-featured blog-item" data-cat="strategy">
+        <img src="/static/blog_images/news1.jpg" class="fb-featured-img"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="fb-featured-img-ph" style="display:none;background:rgba(0,195,255,0.05);">💰</div>
+        <div class="fb-featured-body">
+          <div class="featured-tag"><i class="fa-solid fa-star"></i> Featured Blog</div>
+          <h2>Why SIP is the Best Long-Term Investment Strategy</h2>
+          <p>Discover how a disciplined SIP approach builds real long-term wealth through the power of compounding, rupee cost averaging, and consistent market participation — regardless of market highs or lows.</p>
+          <div class="fb-featured-meta">
+            <div class="meta-pill"><i class="fa-solid fa-tag"></i> Strategy</div>
+            <div class="meta-pill"><i class="fa-regular fa-clock"></i> 5 min read</div>
+            <div class="meta-pill"><i class="fa-solid fa-user"></i> SmartInvest</div>
+          </div>
+          <div style="margin-top:4px;">
+            <a href="/blog/sip-strategy" class="btn-read" style="font-size:13.5px;padding:11px 22px;">
+              <i class="fa-solid fa-arrow-right"></i> Read Full Blog
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="fb-grid-cards" id="blogsGrid">
+
+        <div class="fb-card blog-item" data-cat="beginners">
+          <img src="/static/blog_images/news2.jpg" class="fb-card-img"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="fb-card-img-ph" style="display:none;background:rgba(255,107,107,0.05);">⚠️</div>
+          <div class="fb-card-body">
+            <div class="cat-tag cat-red"><i class="fa-solid fa-circle" style="font-size:6px;"></i> Beginners</div>
+            <h5 class="fb-card-title">5 Investment Mistakes Beginners Must Avoid</h5>
+            <p class="fb-card-excerpt">From panic selling to ignoring diversification — learn the 5 most common traps new investors fall into and practical ways to sidestep them for better long-term returns.</p>
+            <div class="fb-card-footer">
+              <div class="author-mini">
+                <div class="author-mini-avatar">SI</div>
+                <div class="author-mini-text">
+                  <div class="aname">SmartInvest</div>
+                  <div class="atime">6 min read</div>
+                </div>
+              </div>
+              <a href="/blog/investment-mistakes" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fb-card blog-item" data-cat="portfolio">
+          <img src="/static/blog_images/news3.jpg" class="fb-card-img"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="fb-card-img-ph" style="display:none;background:rgba(123,97,255,0.05);">🎯</div>
+          <div class="fb-card-body">
+            <div class="cat-tag cat-purple"><i class="fa-solid fa-circle" style="font-size:6px;"></i> Portfolio</div>
+            <h5 class="fb-card-title">How to Build a Balanced Investment Portfolio</h5>
+            <p class="fb-card-excerpt">Diversifying across stocks, mutual funds, bonds and gold can reduce risk and improve long-term returns. Here's a step-by-step guide to building your balanced portfolio.</p>
+            <div class="fb-card-footer">
+              <div class="author-mini">
+                <div class="author-mini-avatar">SI</div>
+                <div class="author-mini-text">
+                  <div class="aname">SmartInvest</div>
+                  <div class="atime">7 min read</div>
+                </div>
+              </div>
+              <a href="/blog/balanced-portfolio" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fb-card blog-item" data-cat="mutual-funds">
+          <img src="/static/blog_images/news4.jpg" class="fb-card-img"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="fb-card-img-ph" style="display:none;background:rgba(255,215,0,0.05);">📊</div>
+          <div class="fb-card-body">
+            <div class="cat-tag cat-gold"><i class="fa-solid fa-circle" style="font-size:6px;"></i> Mutual Funds</div>
+            <h5 class="fb-card-title">Top Mutual Fund Categories to Invest in 2025</h5>
+            <p class="fb-card-excerpt">From large-cap to ELSS and hybrid funds — a breakdown of which mutual fund categories have historically delivered the best risk-adjusted returns for different investor profiles.</p>
+            <div class="fb-card-footer">
+              <div class="author-mini">
+                <div class="author-mini-avatar">SI</div>
+                <div class="author-mini-text">
+                  <div class="aname">SmartInvest</div>
+                  <div class="atime">8 min read</div>
+                </div>
+              </div>
+              <a href="/blog/mutual-funds-2025" class="btn-read"><i class="fa-solid fa-arrow-right"></i> Read</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+          <div class="empty-state-icon">🔍</div>
+          <h4>No blogs found</h4>
+          <p>Try a different search term or category filter.</p>
+        </div>
+
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+function filterBlogs(el, cat) {
+  document.querySelectorAll(".fb-tab").forEach(function(t){ t.classList.remove("active"); });
+  el.classList.add("active");
+
+  var items  = document.querySelectorAll(".blog-item");
+  var shown  = 0;
+  items.forEach(function(item) {
+    var match = cat === "all" || item.getAttribute("data-cat") === cat;
+    item.style.display = match ? "" : "none";
+    if (match) shown++;
+  });
+
+  document.getElementById("countSpan").textContent = shown;
+  var empty = document.getElementById("emptyState");
+  if (empty) empty.style.display = shown <= 1 ? "block" : "none";
+}
+
+function searchBlogs() {
+  var q     = document.getElementById("blogSearch").value.toLowerCase();
+  var items = document.querySelectorAll(".blog-item");
+  var shown = 0;
+  items.forEach(function(item) {
+    var match = item.innerText.toLowerCase().includes(q);
+    item.style.display = match ? "" : "none";
+    if (match) shown++;
+  });
+  document.getElementById("countSpan").textContent = shown;
+  var empty = document.getElementById("emptyState");
+  if (empty) empty.style.display = shown <= 1 ? "block" : "none";
+}
+
+/* scroll reveal */
+var io = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) {
+    if (e.isIntersecting) {
+      e.target.style.opacity = "1";
+      e.target.style.transform = "translateY(0)";
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll(".fb-card, .fb-featured").forEach(function(el) {
+  el.style.opacity = "0";
+  el.style.transform = "translateY(18px)";
+  el.style.transition = "opacity .6s ease, transform .6s ease";
+  io.observe(el);
+});
+</script>
+
+{% endblock %}
